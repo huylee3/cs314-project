@@ -23,3 +23,11 @@ kycarl2 11-14-26
   - running "node --test" from command line will run the test suite and provide a status
 
 ![screen capture of sample test output](test-preview.png)
+
+Kalab 11-15-26
+
+  - Updated the home page with Manager and Provider login options.
+  - Added login pages for both roles
+
+  Notes:
+  - Login pages currently provide the interface onl authentication is not connected yet.
