@@ -1,0 +1,1 @@
+-- this file is for the sql to load data to postgres db
