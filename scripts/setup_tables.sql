@@ -1,1 +1,0 @@
--- this file is for setting up the table structure for the postgres db
