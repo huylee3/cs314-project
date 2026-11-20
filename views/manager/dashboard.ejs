@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manager Dashboard | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    
+    <%- include("partials/sidebar") %>
+
+    <main>
+      <header class="page-heading">
+        <h2>Members</h2>
+        <p>Manage ChocAn member records.</p>
+      </header>
+
+      <section aria-labelledby="actions-heading">
+        <h3 id="actions-heading">Member management</h3>
+
+        <ul class="action-list">
+          <li>
+            <a href="/manager/members/new">
+              <span>Add member</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Register a new member.</p>
+          </li>
+
+          <li>
+            <a href="/manager/members/search">
+              <span>Search members</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Find member information.</p>
+          </li>
+
+          <li>
+            <a href="/manager/members/edit">
+              <span>Edit member</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Update an existing member’s details.</p>
+          </li>
+
+          <li>
+            <a href="/manager/members/delete">
+              <span>Delete member</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Review and remove a member record.</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

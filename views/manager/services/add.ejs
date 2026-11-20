@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add Service | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "services" }) %>
+
+    <main>
+      <a class="back-link" href="/manager/services">
+        ← Back to services
+      </a>
+
+      <header class="page-heading">
+        <h2>Add service</h2>
+        <p>Enter a service code, name, and fee.</p>
+      </header>
+
+      <% if (message) { %>
+        <p class="form-message" role="status"><%= message %></p>
+      <% } %>
+
+      <form
+        class="member-form"
+        action="/manager/services"
+        method="POST"
+      >
+        <p class="form-note">
+          All fields are required. This preview does not save records.
+        </p>
+
+        <div class="form-field">
+          <label for="code">Service code</label>
+          <input
+            id="code"
+            name="code"
+            type="text"
+            value="<%= values.code || '' %>"
+            required
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="name">Service name</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            value="<%= values.name || '' %>"
+            required
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="fee">Fee (USD)</label>
+          <input
+            id="fee"
+            name="fee"
+            type="text"
+            inputmode="decimal"
+            pattern="[0-9]+([.][0-9]{1,2})?"
+            title="Enter a nonnegative amount with up to two decimal places."
+            placeholder="75.00"
+            value="<%= values.fee || '' %>"
+            aria-describedby="fee-help"
+            required
+          >
+          <small id="fee-help" class="form-note">
+            Enter dollars without a currency symbol, such as 75.00.
+          </small>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Preview submission</button>
+          <a href="/manager/services">Cancel</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

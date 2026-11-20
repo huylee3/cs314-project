@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Provider Report | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "reports" }) %>
+
+    <main>
+      <a class="back-link" href="/manager/reports">
+        ← Back to reports
+      </a>
+
+      <header class="page-heading">
+        <h2>Provider report</h2>
+        <p>Review provider activity and weekly fees.</p>
+      </header>
+
+      <form
+        class="member-form"
+        action="/manager/reports/provider"
+        method="GET"
+      >
+        <p class="form-note">
+          Fictional sample data for 11-09-2026 to 11-15-2026.
+        </p>
+
+        <div class="form-field">
+          <label for="provider-id">Provider</label>
+
+          <select id="provider-id" name="id" required>
+            <option value="">Select a provider</option>
+
+            <% providers.forEach((provider) => { %>
+              <option
+                value="<%= provider.id %>"
+                <% if (provider.id === selectedId) { %>selected<% } %>
+              >
+                <%= provider.name %> — <%= provider.id %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">View report</button>
+        </div>
+      </form>
+
+      <% if (message) { %>
+        <p class="form-message" role="status"><%= message %></p>
+      <% } %>
+
+      <% if (report) { %>
+        <div class="form-actions">
+          <a
+            href="/manager/reports/provider/download?id=<%= encodeURIComponent(report.provider.id) %>"
+          >
+            Download CSV
+          </a>
+        </div>
+
+        <section class="report-details" aria-labelledby="provider-heading">
+          <h3 id="provider-heading">Provider information</h3>
+
+          <dl class="member-details">
+            <div>
+              <dt>Name</dt>
+              <dd><%= report.provider.name %></dd>
+            </div>
+            <div>
+              <dt>Provider number</dt>
+              <dd><%= report.provider.id %></dd>
+            </div>
+            <div>
+              <dt>Street address</dt>
+              <dd><%= report.provider.street %></dd>
+            </div>
+            <div>
+              <dt>City</dt>
+              <dd><%= report.provider.city %></dd>
+            </div>
+            <div>
+              <dt>State</dt>
+              <dd><%= report.provider.state %></dd>
+            </div>
+            <div>
+              <dt>ZIP code</dt>
+              <dd><%= report.provider.zip %></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="search-results" aria-labelledby="services-heading">
+          <h3 id="services-heading">Services provided</h3>
+
+          <p class="results-summary">
+            Reporting period: <%= report.periodLabel %>.
+          </p>
+
+          <% if (report.services.length === 0) { %>
+            <p class="empty-state">
+              No services were recorded for this provider during this period.
+            </p>
+          <% } else { %>
+            <div
+              class="table-scroll"
+              role="region"
+              aria-label="Provider service records"
+              tabindex="0"
+            >
+              <table class="members-table">
+                <caption class="visually-hidden">
+                  Services provided by <%= report.provider.name %>.
+                  Dates use MM-DD-YYYY; received timestamps include HH:MM:SS.
+                </caption>
+
+                <thead>
+                  <tr>
+                    <th scope="col">Service date</th>
+                    <th scope="col">Member name</th>
+                    <th scope="col">Member number</th>
+                    <th scope="col">Service code</th>
+                    <th scope="col" class="amount-column">Fee (USD)</th>
+                    <th scope="col">Received by computer</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <% report.services.forEach((service) => { %>
+                    <tr>
+                      <td><%= service.displayDate %></td>
+                      <td><%= service.memberName %></td>
+                      <td><%= service.memberId %></td>
+                      <td><%= service.serviceCode %></td>
+                      <td class="amount-column">
+                        $<%= (service.feeCents / 100).toFixed(2) %>
+                      </td>
+                      <td><%= service.displayReceivedAt %></td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </section>
+
+        <section class="report-details" aria-labelledby="totals-heading">
+          <h3 id="totals-heading">Weekly totals</h3>
+
+          <dl class="member-details">
+            <div>
+              <dt>Consultations</dt>
+              <dd><%= report.totalConsultations %></dd>
+            </div>
+            <div>
+              <dt>Total fee</dt>
+              <dd>$<%= (report.totalFeeCents / 100).toFixed(2) %></dd>
+            </div>
+          </dl>
+        </section>
+
+      <% } else if (!message) { %>
+        <p class="form-message">
+          Select a provider to view their report.
+        </p>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>

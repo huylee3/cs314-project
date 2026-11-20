@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Member Report | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "reports" }) %>
+
+    <main>
+      <a class="back-link" href="/manager/reports">
+        ← Back to reports
+      </a>
+
+      <header class="page-heading">
+        <h2>Member report</h2>
+        <p>Review member details and services received.</p>
+      </header>
+
+      <form
+        class="member-form"
+        action="/manager/reports/member"
+        method="GET"
+      >
+        <p class="form-note">
+          Fictional sample data. Reporting period: <%= periodLabel %>.
+        </p>
+
+        <div class="form-field">
+          <label for="member-id">Member</label>
+
+          <select id="member-id" name="id" required>
+            <option value="">Select a member</option>
+
+            <% members.forEach((item) => { %>
+              <option
+                value="<%= item.id %>"
+                <% if (item.id === selectedId) { %>selected<% } %>
+              >
+                <%= item.name %> — <%= item.id %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">View report</button>
+        </div>
+      </form>
+
+      <% if (message) { %>
+        <p class="form-message" role="status"><%= message %></p>
+      <% } %>
+
+      <% if (member) { %>
+        <div class="form-actions">
+            <a
+              href="/manager/reports/member/download?id=<%= encodeURIComponent(member.id) %>"
+            >
+              Download CSV
+            </a>
+        </div>
+        <section class="report-details" aria-labelledby="member-heading">
+          <h3 id="member-heading">Member information</h3>
+
+          <dl class="member-details">
+            <div>
+              <dt>Name</dt>
+              <dd><%= member.name %></dd>
+            </div>
+
+            <div>
+              <dt>Member number</dt>
+              <dd><%= member.id %></dd>
+            </div>
+
+            <div>
+              <dt>Street address</dt>
+              <dd><%= member.street %></dd>
+            </div>
+
+            <div>
+              <dt>City</dt>
+              <dd><%= member.city %></dd>
+            </div>
+
+            <div>
+              <dt>State</dt>
+              <dd><%= member.state %></dd>
+            </div>
+
+            <div>
+              <dt>ZIP code</dt>
+              <dd><%= member.zip %></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="search-results" aria-labelledby="services-heading">
+          <h3 id="services-heading">Services received</h3>
+
+          <p class="results-summary">
+            Reporting period: <%= periodLabel %>.
+            Services are listed from oldest to newest.
+          </p>
+
+          <% if (services.length === 0) { %>
+            <p class="empty-state">
+              No services were recorded for this member during this period.
+            </p>
+          <% } else { %>
+            <div
+              class="table-scroll"
+              role="region"
+              aria-label="Member services"
+              tabindex="0"
+            >
+              <table class="members-table">
+                <caption class="visually-hidden">
+                  Services received by <%= member.name %>,
+                  sorted by date ascending
+                </caption>
+
+                <thead>
+                  <tr>
+                    <th scope="col">Service date (MM-DD-YYYY)</th>
+                    <th scope="col">Provider name</th>
+                    <th scope="col">Service name</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <% services.forEach((service) => { %>
+                    <tr>
+                      <td><%= service.displayDate %></td>
+                      <td><%= service.providerName %></td>
+                      <td><%= service.serviceName %></td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </section>
+
+      <% } else if (!message) { %>
+        <p class="form-message">
+          Select a member to view their report.
+        </p>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>

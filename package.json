@@ -1,0 +1,29 @@
+{
+  "name": "cs314-project",
+  "version": "1.0.0",
+  "description": "Kalab 11-16-26",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huylee3/cs314-project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/huylee3/cs314-project/issues"
+  },
+  "homepage": "https://github.com/huylee3/cs314-project#readme",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  }
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete Member | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar") %>
+
+    <main>
+      <a class="back-link" href="/manager">← Back to members</a>
+
+      <header class="page-heading">
+        <h2>Delete member</h2>
+        <p>Select a member and review their details before continuing.</p>
+      </header>
+
+      <form
+        class="member-form"
+        action="/manager/members/delete"
+        method="GET"
+      >
+        <div class="form-field">
+          <label for="member-id">Member</label>
+
+          <select id="member-id" name="id" required>
+            <option value="">Select a member</option>
+
+            <% members.forEach((item) => { %>
+              <option
+                value="<%= item.id %>"
+                <% if (item.id === selectedId) { %>selected<% } %>
+              >
+                <%= item.name %> — <%= item.id %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Review member</button>
+        </div>
+      </form>
+
+      <% if (message) { %>
+        <p class="form-message" role="status"><%= message %></p>
+      <% } %>
+
+      <% if (member) { %>
+        <section class="delete-review" aria-labelledby="review-heading">
+          <h3 id="review-heading">Review selected member</h3>
+
+          <dl class="member-details">
+            <div>
+              <dt>Name</dt>
+              <dd><%= member.name %></dd>
+            </div>
+
+            <div>
+              <dt>Member number</dt>
+              <dd><%= member.id %></dd>
+            </div>
+
+            <div>
+              <dt>Location</dt>
+              <dd><%= member.city %>, <%= member.state %></dd>
+            </div>
+
+            <div>
+              <dt>Status</dt>
+              <dd><%= member.status %></dd>
+            </div>
+          </dl>
+
+          <form
+            class="member-form"
+            action="/manager/members/<%= member.id %>/delete"
+            method="POST"
+          >
+            <p class="form-note">
+              Preview only. This action will not delete a member record.
+            </p>
+
+            <label class="confirmation-check" for="confirm-delete">
+              <input
+                id="confirm-delete"
+                name="confirm"
+                type="checkbox"
+                value="yes"
+                required
+              >
+              <span>
+                I have reviewed the name and member number above.
+              </span>
+            </label>
+
+            <div class="form-actions">
+              <button class="danger-button" type="submit">
+                Preview deletion
+              </button>
+              <a href="/manager">Cancel</a>
+            </div>
+          </form>
+        </section>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>

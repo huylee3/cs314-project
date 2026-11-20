@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accounts Payable Report | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "reports" }) %>
+
+    <main>
+      <a class="back-link" href="/manager/reports">
+        ← Back to reports
+      </a>
+
+      <header class="page-heading">
+        <h2>Accounts payable report</h2>
+        <p>Review provider consultation counts and weekly fees.</p>
+      </header>
+
+      <p class="form-message">
+        Fictional sample data. Reporting period: <%= report.periodLabel %>.
+        Includes providers with consultations during this period.
+      </p>
+
+      <div class="form-actions">
+        <a href="/manager/reports/accounts-payable/download">
+          Download CSV
+        </a>
+      </div>
+
+      <section class="search-results" aria-labelledby="providers-heading">
+        <h3 id="providers-heading">Provider totals</h3>
+
+        <% if (report.providers.length === 0) { %>
+          <p class="empty-state">
+            No provider activity was recorded during this period.
+          </p>
+        <% } else { %>
+          <div
+            class="table-scroll"
+            role="region"
+            aria-label="Accounts payable provider totals"
+            tabindex="0"
+          >
+            <table class="members-table">
+              <caption class="visually-hidden">
+                Provider consultation counts and fees for
+                <%= report.periodLabel %>
+              </caption>
+
+              <thead>
+                <tr>
+                  <th scope="col">Provider number</th>
+                  <th scope="col">Provider name</th>
+                  <th scope="col" class="amount-column">Consultations</th>
+                  <th scope="col" class="amount-column">Total fee (USD)</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <% report.providers.forEach((provider) => { %>
+                  <tr>
+                    <td><%= provider.id %></td>
+                    <td><%= provider.name %></td>
+                    <td class="amount-column">
+                      <%= provider.consultations %>
+                    </td>
+                    <td class="amount-column">
+                      $<%= (provider.totalFeeCents / 100).toFixed(2) %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="report-details" aria-labelledby="totals-heading">
+        <h3 id="totals-heading">Overall totals</h3>
+
+        <dl class="member-details">
+          <div>
+            <dt>Providers</dt>
+            <dd><%= report.totalProviders %></dd>
+          </div>
+
+          <div>
+            <dt>Consultations</dt>
+            <dd><%= report.totalConsultations %></dd>
+          </div>
+
+          <div>
+            <dt>Total fees</dt>
+            <dd>$<%= (report.totalFeeCents / 100).toFixed(2) %></dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

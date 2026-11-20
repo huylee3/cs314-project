@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add Member | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar") %>
+
+    <main>
+      <a class="back-link" href="/manager">← Back to members</a>
+
+      <header class="page-heading">
+        <h2>Add member</h2>
+        <p>Enter the new member’s details.</p>
+      </header>
+
+      <% if (message) { %>
+        <p class="form-message" role="status"><%= message %></p>
+      <% } %>
+
+      <form class="member-form" action="/manager/members" method="POST">
+        <p class="form-note">
+          All fields are required. This preview does not save records.
+        </p>
+
+        <div class="form-field">
+          <label for="name">Full name</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            value="<%= values.name || '' %>"
+            required
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="street">Street address</label>
+          <input
+            id="street"
+            name="street"
+            type="text"
+            autocomplete="address-line1"
+            value="<%= values.street || '' %>"
+            required
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="city">City</label>
+          <input
+            id="city"
+            name="city"
+            type="text"
+            autocomplete="address-level2"
+            value="<%= values.city || '' %>"
+            required
+          >
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="state">State</label>
+            <input
+              id="state"
+              name="state"
+              type="text"
+              autocomplete="address-level1"
+              value="<%= values.state || '' %>"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="zip">ZIP code</label>
+            <input
+              id="zip"
+              name="zip"
+              type="text"
+              inputmode="numeric"
+              autocomplete="postal-code"
+              value="<%= values.zip || '' %>"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Preview submission</button>
+          <a href="/manager">Cancel</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

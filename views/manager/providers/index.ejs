@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Providers | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "providers" }) %>
+
+    <main>
+      <header class="page-heading">
+        <h2>Providers</h2>
+        <p>Manage ChocAn provider records.</p>
+      </header>
+
+      <section aria-labelledby="actions-heading">
+        <h3 id="actions-heading">Provider management</h3>
+
+        <ul class="action-list">
+          <li>
+            <a href="/manager/providers/new">
+              <span>Add provider</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Register a new provider.</p>
+          </li>
+
+          <li>
+            <a href="/manager/providers/search">
+              <span>Search providers</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Find provider information.</p>
+          </li>
+
+          <li>
+            <a href="/manager/providers/edit">
+              <span>Edit provider</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Update an existing provider’s details.</p>
+          </li>
+
+          <li>
+            <a href="/manager/providers/delete">
+              <span>Delete provider</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Review and remove a provider record.</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

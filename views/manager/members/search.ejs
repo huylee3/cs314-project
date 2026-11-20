@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search Members | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar") %>
+
+    <main>
+      <a class="back-link" href="/manager">← Back to members</a>
+
+      <header class="page-heading">
+        <h2>Search members</h2>
+        <p>Find a member by name or member number.</p>
+      </header>
+
+      <form
+        class="member-form"
+        action="/manager/members/search"
+        method="GET"
+        role="search"
+      >
+        <p class="form-note">
+          Preview using fictional sample members.
+        </p>
+
+        <div class="form-field">
+          <label for="member-search">Name or member number</label>
+          <input
+            id="member-search"
+            name="q"
+            type="search"
+            placeholder="For example, Alex or 000000001"
+            value="<%= query %>"
+          >
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Search</button>
+          <a href="/manager/members/search">Clear search</a>
+        </div>
+      </form>
+
+      <section class="search-results" aria-labelledby="results-heading">
+        <h3 id="results-heading">Search results</h3>
+
+        <% if (!query) { %>
+          <p class="empty-state">
+            Enter a name or member number to begin.
+          </p>
+
+        <% } else if (members.length === 0) { %>
+          <p class="empty-state">
+            No members found for “<%= query %>”.
+            Try another name or member number.
+          </p>
+
+        <% } else { %>
+          <p class="results-summary">
+            <%= members.length %>
+            <%= members.length === 1 ? "member" : "members" %>
+            found for “<%= query %>”.
+          </p>
+
+          <div
+            class="table-scroll"
+            role="region"
+            aria-label="Member search results"
+            tabindex="0"
+          >
+            <table class="members-table">
+              <caption class="visually-hidden">
+                Members matching your search
+              </caption>
+
+              <thead>
+                <tr>
+                  <th scope="col">Member number</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Location</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <% members.forEach((member) => { %>
+                  <tr>
+                    <td><%= member.id %></td>
+                    <td>
+                      <a
+                        class="member-edit-link"
+                        href="/manager/members/edit?id=<%= member.id %>"
+                      >
+                        <%= member.name %>
+                      </a>
+                    </td>
+                    <td><%= member.city %>, <%= member.state %></td>
+                    <td><%= member.status %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
