@@ -45,17 +45,6 @@ CREATE TABLE providers (
 
 
 -- =========================================================
--- 3. MANAGERS
--- Passwords must be hashed by the application before storage.
--- =========================================================
-
-CREATE TABLE managers (
-    username VARCHAR(50) PRIMARY KEY,
-    password_hash VARCHAR(255) NOT NULL
-);
-
-
--- =========================================================
 -- 4. SERVICES
 -- =========================================================
 
