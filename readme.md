@@ -2,7 +2,7 @@
 
 **Kalab · November 19, 2026**
 
-The Manager interface is built with sample data, and the shared Express setup and landing page are ready. Here’s what’s left to add for the Provider section.
+The Manager templates, shared Express setup, and landing page are ready for backend integration. Here’s what’s left to add for the Provider section.
 
 ## What we’re using
 
@@ -16,14 +16,11 @@ We use **Node.js and Express** to run the server, **EJS** to build pages from HT
 | `pages/` | Plain HTML pages: the landing page and login forms. |
 | `views/manager/` | Manager `.ejs` pages, grouped into members, providers, services, reports, and EFT. |
 | `views/manager/partials/` | Reusable EJS pieces, such as the shared Manager sidebar. |
-| `routes/manager/` | Handles Manager page requests and form submissions, then renders the matching views. |
+| `routes/manager/` | Contains route outlines, page responses, and comments describing the backend work needed. |
 | `public/` | Browser assets; our shared and dashboard CSS lives in `public/style/`. |
-| `data/` | Fictional members, providers, services, and service records for testing the interface. |
-| `services/` | Shared report calculations, including consultation counts and fee totals. |
-| `utils/` | Reusable helpers, currently CSV formatting for downloads. |
 | `docs/images/` | Dashboard reference images. |
 
-The Manager screens cover record management, reports, and EFT previews. Form changes are currently previews; the backend team will connect saving later.
+The Manager screens cover record management, reports, and EFT layouts. Data-dependent routes are handoff outlines and will not work until the backend team supplies the documented variables and processing. Weekly Reports is still pending.
 
 ## Provider setup
 
@@ -32,11 +29,10 @@ The Manager screens cover record management, reports, and EFT previews. Form cha
 | Dashboard and Provider `.ejs` pages | `views/provider/` |
 | Routes for your pages | `routes/provider/index.js` |
 | Provider styles | `public/style/provider-dashboard.css` |
-| Any extra sample data | `data/` |
 
 Connect your router in the main `index.js` under `/provider`, and update the Provider login form to submit to `/provider/login`.
 
-Use `docs/images/Provider Dashboard.png` and the assignment requirements as your guide. The Manager pages offer examples of forms, tables, and navigation, and you can reuse the existing sample data.
+Use `docs/images/Provider Dashboard.png` and the assignment requirements as your guide. The Manager pages offer examples of forms, tables, and navigation.
 
 The backend team will connect authentication and database operations later.
 

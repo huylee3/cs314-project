@@ -15,10 +15,13 @@ router.get("/login", (req, res) => {
 });
 
 router.post("/login", (req, res) => {
-  // Backend team will implement authentication and sessions.
+  // Backend: read username/password, verify credentials and Manager role,
+  // then create a session and redirect to /manager.
+  // Show login errors if verification fails. Replace this placeholder response.
   res.status(501).send("Login is not connected yet.");
 });
 
+// Backend: protect the dashboard and feature routes with Manager access checks.
 router.get("/", (req, res) => {
   res.render("manager/dashboard");
 });

@@ -1,7 +1,10 @@
 import { Router } from "express";
-import { demoProviders } from "../../data/demo-providers.js";
 
 const router = Router();
+
+// Backend handoff: fill in the variables described in each route.
+// GET / and GET /new work; other routes need the backend code below.
+// Backend: check Manager access before processing these requests.
 
 router.get("/", (req, res) => {
   res.render("manager/providers/index");
@@ -15,40 +18,30 @@ router.get("/new", (req, res) => {
 });
 
 router.post("/", (req, res) => {
-  const fields = ["name", "street", "city", "state", "zip"];
-  const values = {};
+  // Backend: read name, street, city, state, zip from req.body into values.
+  // Check the details. Set errorMessage to an error message, or "" if valid.
 
-  for (const field of fields) {
-    values[field] =
-      typeof req.body?.[field] === "string"
-        ? req.body[field].trim()
-        : "";
+  if (errorMessage) {
+    return res.status(400).render("manager/providers/add", {
+      values,
+      message: errorMessage
+    });
   }
 
-  const missingFields = fields.some((field) => !values[field]);
+  // Backend: save the provider successfully before continuing.
+  // If saving fails, show the form with values and an error message instead.
 
-  res.status(missingFields ? 400 : 200).render("manager/providers/add", {
+  res.render("manager/providers/add", {
     values,
-    message: missingFields
-      ? "Please complete every field. Nothing has been saved."
-      : "Form received for preview. No provider record has been saved."
+    message: "Provider added successfully."
   });
 });
 
 router.get("/search", (req, res) => {
-  const query =
-    typeof req.query.q === "string" ? req.query.q.trim() : "";
-
-  const searchTerm = query.toLowerCase();
-
-  const providers = query
-    ? demoProviders.filter((provider) => {
-        return (
-          provider.name.toLowerCase().includes(searchTerm) ||
-          provider.id.includes(searchTerm)
-        );
-      })
-    : [];
+  // Backend: read req.query.q into query (use "" before a search).
+  // Find matching providers by name or number and put them in providers.
+  // Use [] when there are no results or no search yet.
+  // Each result needs: id, name, city, state.
 
   res.render("manager/providers/search", {
     query,
@@ -57,15 +50,15 @@ router.get("/search", (req, res) => {
 });
 
 router.get("/edit", (req, res) => {
-  const selectedId =
-    typeof req.query.id === "string" ? req.query.id.trim() : "";
-
-  const provider = demoProviders.find((item) => item.id === selectedId);
+  // Backend: load providers for the selector (each needs id and name).
+  // Read req.query.id into selectedId (use "" if none was selected).
+  // Find the selected provider; use null if none was selected or found.
+  // provider needs: id, name, street, city, state, zip.
 
   res.status(selectedId && !provider ? 404 : 200).render(
     "manager/providers/edit",
     {
-      providers: demoProviders,
+      providers,
       selectedId,
       values: provider ?? null,
       message: selectedId && !provider ? "Provider not found." : ""
@@ -74,49 +67,52 @@ router.get("/edit", (req, res) => {
 });
 
 router.post("/:id/edit", (req, res) => {
-  const provider = demoProviders.find((item) => item.id === req.params.id);
+  // Backend: load providers for the selector and find provider using req.params.id.
+  // Use null if the provider was not found.
 
   if (!provider) {
     return res.status(404).render("manager/providers/edit", {
-      providers: demoProviders,
+      providers,
       selectedId: "",
       values: null,
       message: "Provider not found."
     });
   }
 
-  const fields = ["name", "street", "city", "state", "zip"];
-  const values = { id: provider.id };
+  // Backend: read name, street, city, state, zip from req.body into values.
+  // Include the provider's id in values so the form can submit again.
+  // Check the details. Set errorMessage to an error message, or "" if valid.
 
-  for (const field of fields) {
-    values[field] =
-      typeof req.body?.[field] === "string"
-        ? req.body[field].trim()
-        : "";
+  if (errorMessage) {
+    return res.status(400).render("manager/providers/edit", {
+      providers,
+      selectedId: provider.id,
+      values,
+      message: errorMessage
+    });
   }
 
-  const missingFields = fields.some((field) => !values[field]);
+  // Backend: save the changes and refresh the selector's providers list.
+  // If saving fails, show the form with values and an error message instead.
 
-  res.status(missingFields ? 400 : 200).render("manager/providers/edit", {
-    providers: demoProviders,
+  res.render("manager/providers/edit", {
+    providers,
     selectedId: provider.id,
     values,
-    message: missingFields
-      ? "Please complete every field. Nothing has been saved."
-      : "Changes received for preview. No provider record has been updated."
+    message: "Provider updated successfully."
   });
 });
 
 router.get("/delete", (req, res) => {
-  const selectedId =
-    typeof req.query.id === "string" ? req.query.id.trim() : "";
-
-  const provider = demoProviders.find((item) => item.id === selectedId);
+  // Backend: load providers for the selector (each needs id and name).
+  // Read req.query.id into selectedId (use "" if none was selected).
+  // Find the selected provider; use null if none was selected or found.
+  // provider needs: id, name, street, city, state, zip.
 
   res.status(selectedId && !provider ? 404 : 200).render(
     "manager/providers/delete",
     {
-      providers: demoProviders,
+      providers,
       selectedId,
       provider: provider ?? null,
       message: selectedId && !provider ? "Provider not found." : ""
@@ -125,26 +121,38 @@ router.get("/delete", (req, res) => {
 });
 
 router.post("/:id/delete", (req, res) => {
-  const provider = demoProviders.find((item) => item.id === req.params.id);
+  // Backend: load providers for the selector and find provider using req.params.id.
+  // Use null if the provider was not found.
 
   if (!provider) {
     return res.status(404).render("manager/providers/delete", {
-      providers: demoProviders,
+      providers,
       selectedId: "",
       provider: null,
       message: "Provider not found."
     });
   }
 
-  const confirmed = req.body?.confirm === "yes";
+  // Backend: check req.body.confirm and whether deletion is allowed.
+  // Set errorMessage to an error message, or "" if valid.
 
-  res.status(confirmed ? 200 : 400).render("manager/providers/delete", {
-    providers: demoProviders,
-    selectedId: provider.id,
-    provider,
-    message: confirmed
-      ? `Deletion preview received for ${provider.name}. No record was deleted.`
-      : "Please confirm the selected provider before continuing."
+  if (errorMessage) {
+    return res.status(400).render("manager/providers/delete", {
+      providers,
+      selectedId: provider.id,
+      provider,
+      message: errorMessage
+    });
+  }
+
+  // Backend: delete the provider and refresh providers to exclude that record.
+  // If deletion fails, show the selected provider and an error message instead.
+
+  res.render("manager/providers/delete", {
+    providers,
+    selectedId: "",
+    provider: null,
+    message: "Provider deleted successfully."
   });
 });
 

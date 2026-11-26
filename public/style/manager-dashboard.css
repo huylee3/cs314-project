@@ -20,14 +20,16 @@ body {
   width: 100%;
   min-height: 100vh;
   margin: 0;
-  padding: 64px 48px;
+  padding: 0;
 }
 
 /* Sidebar */
 
 .sidebar {
   min-width: 0;
-  padding-right: 32px;
+  padding: 40px 24px;
+  background: #fff;
+  border-right: 1px solid #e5e5e5;
 }
 
 .sidebar h1 {
@@ -46,9 +48,9 @@ body {
 .sidebar nav {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 22px;
-  margin-top: 56px;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 40px;
 }
 
 .sidebar a {
@@ -58,24 +60,20 @@ body {
 
 .sidebar nav a {
   position: relative;
-  padding: 4px 0;
+  display: block;
+  padding: 12px 16px;
+  border-radius: 8px;
 }
 
 .sidebar a[aria-current="page"] {
   color: #252525;
   font-weight: 500;
+  background: #f3f3f3;
 }
 
-.sidebar a[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -16px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  transform: translateY(-50%);
+.sidebar nav a:hover {
+  background: #f3f3f3;
+  text-decoration: none;
 }
 
 .home-link {
@@ -88,7 +86,8 @@ body {
 
 main {
   min-width: 0;
-  padding-left: 48px;
+  padding: 40px 48px;
+  background: #fafafa;
 }
 
 .page-heading h2 {
@@ -170,18 +169,21 @@ a:focus-visible {
 @media (max-width: 760px) {
   .dashboard {
     grid-template-columns: 1fr;
-    gap: 40px;
-    padding: 32px 24px;
+    gap: 0;
+    padding: 0;
+    align-content: start;
   }
 
   .sidebar {
-    padding-right: 0;
+    padding: 24px;
+    border-right: none;
+    border-bottom: 1px solid #e5e5e5;
   }
 
   .sidebar nav {
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 12px 24px;
+    gap: 8px;
     margin-top: 28px;
   }
 
@@ -199,7 +201,7 @@ a:focus-visible {
   }
 
   main {
-    padding-left: 0;
+    padding: 32px 24px;
   }
 
   .page-heading h2 {

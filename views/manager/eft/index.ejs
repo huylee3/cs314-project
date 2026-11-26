@@ -14,16 +14,14 @@
     <main>
       <header class="page-heading">
         <h2>EFT files</h2>
-        <p>Download a separate payment file for each provider owed money.</p>
       </header>
 
       <p class="form-message">
-        Fictional sample data. Reporting period: <%= periodLabel %>.
-        These files are previews only. No money is transferred.
+        Reporting period: <%= periodLabel %>.
+        No money is transferred.
       </p>
 
-      <section class="search-results" aria-labelledby="files-heading">
-        <h3 id="files-heading">Available files</h3>
+      <section class="search-results" aria-label="Available files">
 
         <% if (payments.length === 0) { %>
           <p class="empty-state">
@@ -33,7 +31,7 @@
           <div
             class="table-scroll"
             role="region"
-            aria-label="Available EFT preview files"
+            aria-label="Available EFT files"
             tabindex="0"
           >
             <table class="members-table">

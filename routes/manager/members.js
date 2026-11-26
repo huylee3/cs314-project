@@ -1,7 +1,10 @@
 import { Router } from "express";
-import { demoMembers } from "../../data/demo-members.js";
 
 const router = Router();
+
+// Backend handoff: fill in the variables described in each route.
+// Only GET /new works until that code is added.
+// Backend: check Manager access before processing these requests.
 
 router.get("/new", (req, res) => {
   res.render("manager/members/add", {
@@ -11,45 +14,30 @@ router.get("/new", (req, res) => {
 });
 
 router.post("/", (req, res) => {
-  const fields = ["name", "street", "city", "state", "zip"];
-  const values = {};
+  // Backend: read name, street, city, state, zip from req.body into values.
+  // Check the details. Set errorMessage to an error message, or "" if valid.
 
-  for (const field of fields) {
-    values[field] =
-      typeof req.body?.[field] === "string"
-        ? req.body[field].trim()
-        : "";
-  }
-
-  const missingFields = fields.some((field) => !values[field]);
-
-  if (missingFields) {
+  if (errorMessage) {
     return res.status(400).render("manager/members/add", {
       values,
-      message: "Please complete every field. Nothing has been saved."
+      message: errorMessage
     });
   }
 
+  // Backend: save the member successfully before continuing.
+  // If saving fails, show the form with values and an error message instead.
+
   res.render("manager/members/add", {
     values,
-    message: "Form received for preview. No member record has been saved."
+    message: "Member added successfully."
   });
 });
 
 router.get("/search", (req, res) => {
-  const query =
-    typeof req.query.q === "string" ? req.query.q.trim() : "";
-
-  const searchTerm = query.toLowerCase();
-
-  const members = query
-    ? demoMembers.filter((member) => {
-        return (
-          member.name.toLowerCase().includes(searchTerm) ||
-          member.id.includes(searchTerm)
-        );
-      })
-    : [];
+  // Backend: read req.query.q into query (use "" before a search).
+  // Find matching members by name or number and put them in members.
+  // Use [] when there are no results or no search yet.
+  // Each result needs: id, name, city, state, status.
 
   res.render("manager/members/search", {
     query,
@@ -58,15 +46,15 @@ router.get("/search", (req, res) => {
 });
 
 router.get("/edit", (req, res) => {
-  const selectedId =
-    typeof req.query.id === "string" ? req.query.id.trim() : "";
-
-  const member = demoMembers.find((item) => item.id === selectedId);
+  // Backend: load members for the selector (each needs id and name).
+  // Read req.query.id into selectedId (use "" if none was selected).
+  // Find the selected member; use null if none was selected or found.
+  // member needs: id, name, street, city, state, zip.
 
   res.status(selectedId && !member ? 404 : 200).render(
     "manager/members/edit",
     {
-      members: demoMembers,
+      members,
       selectedId,
       values: member ?? null,
       message: selectedId && !member ? "Member not found." : ""
@@ -75,49 +63,52 @@ router.get("/edit", (req, res) => {
 });
 
 router.post("/:id/edit", (req, res) => {
-  const member = demoMembers.find((item) => item.id === req.params.id);
+  // Backend: load members for the selector and find member using req.params.id.
+  // Use null if the member was not found.
 
   if (!member) {
     return res.status(404).render("manager/members/edit", {
-      members: demoMembers,
+      members,
       selectedId: "",
       values: null,
       message: "Member not found."
     });
   }
 
-  const fields = ["name", "street", "city", "state", "zip"];
-  const values = { id: member.id };
+  // Backend: read name, street, city, state, zip from req.body into values.
+  // Include the member's id in values so the form can submit again.
+  // Check the details. Set errorMessage to an error message, or "" if valid.
 
-  for (const field of fields) {
-    values[field] =
-      typeof req.body?.[field] === "string"
-        ? req.body[field].trim()
-        : "";
+  if (errorMessage) {
+    return res.status(400).render("manager/members/edit", {
+      members,
+      selectedId: member.id,
+      values,
+      message: errorMessage
+    });
   }
 
-  const missingFields = fields.some((field) => !values[field]);
+  // Backend: save the changes and refresh the selector's members list.
+  // If saving fails, show the form with values and an error message instead.
 
-  res.status(missingFields ? 400 : 200).render("manager/members/edit", {
-    members: demoMembers,
+  res.render("manager/members/edit", {
+    members,
     selectedId: member.id,
     values,
-    message: missingFields
-      ? "Please complete every field. Nothing has been saved."
-      : "Changes received for preview. No member record has been updated."
+    message: "Member updated successfully."
   });
 });
 
 router.get("/delete", (req, res) => {
-  const selectedId =
-    typeof req.query.id === "string" ? req.query.id.trim() : "";
-
-  const member = demoMembers.find((item) => item.id === selectedId);
+  // Backend: load members for the selector (each needs id and name).
+  // Read req.query.id into selectedId (use "" if none was selected).
+  // Find the selected member; use null if none was selected or found.
+  // member needs: id, name, city, state, status.
 
   res.status(selectedId && !member ? 404 : 200).render(
     "manager/members/delete",
     {
-      members: demoMembers,
+      members,
       selectedId,
       member: member ?? null,
       message: selectedId && !member ? "Member not found." : ""
@@ -126,26 +117,38 @@ router.get("/delete", (req, res) => {
 });
 
 router.post("/:id/delete", (req, res) => {
-  const member = demoMembers.find((item) => item.id === req.params.id);
+  // Backend: load members for the selector and find member using req.params.id.
+  // Use null if the member was not found.
 
   if (!member) {
     return res.status(404).render("manager/members/delete", {
-      members: demoMembers,
+      members,
       selectedId: "",
       member: null,
       message: "Member not found."
     });
   }
 
-  const confirmed = req.body?.confirm === "yes";
+  // Backend: check req.body.confirm and whether deletion is allowed.
+  // Set errorMessage to an error message, or "" if valid.
 
-  res.status(confirmed ? 200 : 400).render("manager/members/delete", {
-    members: demoMembers,
-    selectedId: member.id,
-    member,
-    message: confirmed
-      ? `Deletion preview received for ${member.name}. No record was deleted.`
-      : "Please confirm the selected member before continuing."
+  if (errorMessage) {
+    return res.status(400).render("manager/members/delete", {
+      members,
+      selectedId: member.id,
+      member,
+      message: errorMessage
+    });
+  }
+
+  // Backend: delete the member and refresh members to exclude that record.
+  // If deletion fails, show the selected member and an error message instead.
+
+  res.render("manager/members/delete", {
+    members,
+    selectedId: "",
+    member: null,
+    message: "Member deleted successfully."
   });
 });
 
