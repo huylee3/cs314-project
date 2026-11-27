@@ -25,17 +25,17 @@
         method="GET"
       >
         <div class="form-field">
-          <label for="member-id">Member</label>
+          <label for="member-code">Member</label>
 
-          <select id="member-id" name="id" required>
+          <select id="member-code" name="code" required>
             <option value="">Select a member</option>
 
             <% members.forEach((item) => { %>
               <option
-                value="<%= item.id %>"
-                <% if (item.id === selectedId) { %>selected<% } %>
+                value="<%= item.member_code %>"
+                <% if (item.member_code === selectedCode) { %>selected<% } %>
               >
-                <%= item.name %> — <%= item.id %>
+                <%= item.member_name %> — <%= item.member_code %>
               </option>
             <% }); %>
           </select>
@@ -57,12 +57,12 @@
           <dl class="member-details">
             <div>
               <dt>Name</dt>
-              <dd><%= member.name %></dd>
+              <dd><%= member.member_name %></dd>
             </div>
 
             <div>
               <dt>Member number</dt>
-              <dd><%= member.id %></dd>
+              <dd><%= member.member_code %></dd>
             </div>
 
             <div>
@@ -78,7 +78,7 @@
 
           <form
             class="member-form"
-            action="/manager/members/<%= member.id %>/delete"
+            action="/manager/members/<%= member.member_code %>/delete"
             method="POST"
           >
 

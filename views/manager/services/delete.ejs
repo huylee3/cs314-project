@@ -34,10 +34,10 @@
 
             <% services.forEach((item) => { %>
               <option
-                value="<%= item.code %>"
-                <% if (item.code === selectedCode) { %>selected<% } %>
+                value="<%= item.service_code %>"
+                <% if (item.service_code === selectedCode) { %>selected<% } %>
               >
-                <%= item.name %> — <%= item.code %>
+                <%= item.service_name %> — <%= item.service_code %>
               </option>
             <% }); %>
           </select>
@@ -59,18 +59,18 @@
           <dl class="member-details">
             <div>
               <dt>Service name</dt>
-              <dd><%= service.name %></dd>
+              <dd><%= service.service_name %></dd>
             </div>
 
             <div>
               <dt>Service code</dt>
-              <dd><%= service.code %></dd>
+              <dd><%= service.service_code %></dd>
             </div>
 
             <div>
               <dt>Fee (USD)</dt>
               <dd>
-                <%= (service.feeCents / 100).toLocaleString(
+                <%= (service.fee / 1).toLocaleString(
                   "en-US",
                   { style: "currency", currency: "USD" }
                 ) %>
@@ -80,7 +80,7 @@
 
           <form
             class="member-form"
-            action="/manager/services/<%= encodeURIComponent(service.code) %>/delete"
+            action="/manager/services/<%= encodeURIComponent(service.service_code) %>/delete"
             method="POST"
           >
 

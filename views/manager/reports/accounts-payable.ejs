@@ -18,17 +18,17 @@
 
       <header class="page-heading">
         <h2>Accounts payable report</h2>
-        <p>Review provider consultation counts and weekly fees.</p>
+        <p>Review weekly provider and member fees.</p>
       </header>
 
       <p class="form-message">
         Reporting period: <%= report.periodLabel %>.
-        Includes providers with consultations during this period.
+        Includes providers and members with consultations during this period.
       </p>
 
       <div class="form-actions">
         <a href="/manager/reports/accounts-payable/download">
-          Download CSV
+          Download PDF
         </a>
       </div>
 
@@ -80,6 +80,54 @@
         <% } %>
       </section>
 
+      <section class="search-results" aria-labelledby="members-heading">
+        <h3 id="members-heading">Member totals</h3>
+
+        <% if (report.members.length === 0) { %>
+          <p class="empty-state">
+            No member activity was recorded during this period.
+          </p>
+        <% } else { %>
+          <div
+            class="table-scroll"
+            role="region"
+            aria-label="Accounts payable member totals"
+            tabindex="0"
+          >
+            <table class="members-table">
+              <caption class="visually-hidden">
+                Member consultation counts and fees for
+                <%= report.periodLabel %>
+              </caption>
+
+              <thead>
+                <tr>
+                  <th scope="col">Member number</th>
+                  <th scope="col">Member name</th>
+                  <th scope="col" class="amount-column">Consultations</th>
+                  <th scope="col" class="amount-column">Total fee (USD)</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <% report.members.forEach((member) => { %>
+                  <tr>
+                    <td><%= member.id %></td>
+                    <td><%= member.name %></td>
+                    <td class="amount-column">
+                      <%= member.consultations %>
+                    </td>
+                    <td class="amount-column">
+                      $<%= (member.totalFeeCents / 100).toFixed(2) %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+
       <section class="report-details" aria-labelledby="totals-heading">
         <h3 id="totals-heading">Overall totals</h3>
 
@@ -87,6 +135,11 @@
           <div>
             <dt>Providers</dt>
             <dd><%= report.totalProviders %></dd>
+          </div>
+
+          <div>
+            <dt>Members</dt>
+            <dd><%= report.totalMembers %></dd>
           </div>
 
           <div>

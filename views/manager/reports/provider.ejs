@@ -26,19 +26,22 @@
         action="/manager/reports/provider"
         method="GET"
       >
+        <p class="form-note">
+          Reporting period: <%= report ? report.periodLabel : "All recorded services" %>.
+        </p>
 
         <div class="form-field">
-          <label for="provider-id">Provider</label>
+          <label for="provider-code">Provider</label>
 
-          <select id="provider-id" name="id" required>
+          <select id="provider-code" name="code" required>
             <option value="">Select a provider</option>
 
             <% providers.forEach((provider) => { %>
               <option
-                value="<%= provider.id %>"
-                <% if (provider.id === selectedId) { %>selected<% } %>
+                value="<%= provider.provider_code %>"
+                <% if (provider.provider_code === selectedCode) { %>selected<% } %>
               >
-                <%= provider.name %> — <%= provider.id %>
+                <%= provider.provider_name %> — <%= provider.provider_code %>
               </option>
             <% }); %>
           </select>
@@ -56,9 +59,9 @@
       <% if (report) { %>
         <div class="form-actions">
           <a
-            href="/manager/reports/provider/download?id=<%= encodeURIComponent(report.provider.id) %>"
+            href="/manager/reports/provider/download?code=<%= encodeURIComponent(report.provider.provider_code) %>"
           >
-            Download CSV
+            Download PDF
           </a>
         </div>
 
@@ -68,15 +71,15 @@
           <dl class="member-details">
             <div>
               <dt>Name</dt>
-              <dd><%= report.provider.name %></dd>
+              <dd><%= report.provider.provider_name %></dd>
             </div>
             <div>
               <dt>Provider number</dt>
-              <dd><%= report.provider.id %></dd>
+              <dd><%= report.provider.provider_code %></dd>
             </div>
             <div>
               <dt>Street address</dt>
-              <dd><%= report.provider.street %></dd>
+              <dd><%= report.provider.address %></dd>
             </div>
             <div>
               <dt>City</dt>
@@ -88,7 +91,7 @@
             </div>
             <div>
               <dt>ZIP code</dt>
-              <dd><%= report.provider.zip %></dd>
+              <dd><%= report.provider.zipcode %></dd>
             </div>
           </dl>
         </section>
@@ -113,7 +116,7 @@
             >
               <table class="members-table">
                 <caption class="visually-hidden">
-                  Services provided by <%= report.provider.name %>.
+                  Services provided by <%= report.provider.provider_name %>.
                   Dates use MM-DD-YYYY; received timestamps include HH:MM:SS.
                 </caption>
 
@@ -133,10 +136,10 @@
                     <tr>
                       <td><%= service.displayDate %></td>
                       <td><%= service.memberName %></td>
-                      <td><%= service.memberId %></td>
+                      <td><%= service.memberCode %></td>
                       <td><%= service.serviceCode %></td>
                       <td class="amount-column">
-                        $<%= (service.feeCents / 100).toFixed(2) %>
+                        $<%= service.fee.toFixed(2) %>
                       </td>
                       <td><%= service.displayReceivedAt %></td>
                     </tr>
@@ -157,7 +160,7 @@
             </div>
             <div>
               <dt>Total fee</dt>
-              <dd>$<%= (report.totalFeeCents / 100).toFixed(2) %></dd>
+              <dd>$<%= report.totalFee.toFixed(2) %></dd>
             </div>
           </dl>
         </section>

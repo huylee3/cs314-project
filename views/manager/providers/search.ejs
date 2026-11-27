@@ -88,13 +88,13 @@
               <tbody>
                 <% providers.forEach((provider) => { %>
                   <tr>
-                    <td><%= provider.id %></td>
+                    <td><%= provider.provider_code %></td>
                     <td>
                       <a
                         class="member-edit-link"
-                        href="/manager/providers/edit?id=<%= provider.id %>"
+                        href="/manager/providers/edit?code=<%= provider.provider_code %>"
                       >
-                        <%= provider.name %>
+                        <%= provider.provider_name %>
                       </a>
                     </td>
                     <td>

@@ -31,17 +31,17 @@
         </p>
 
         <div class="form-field">
-          <label for="member-id">Member</label>
+          <label for="member-code">Member</label>
 
-          <select id="member-id" name="id" required>
+          <select id="member-code" name="code" required>
             <option value="">Select a member</option>
 
             <% members.forEach((item) => { %>
               <option
-                value="<%= item.id %>"
-                <% if (item.id === selectedId) { %>selected<% } %>
+                value="<%= item.member_code %>"
+                <% if (item.member_code === selectedCode) { %>selected<% } %>
               >
-                <%= item.name %> — <%= item.id %>
+                <%= item.member_name %> — <%= item.member_code %>
               </option>
             <% }); %>
           </select>
@@ -59,9 +59,9 @@
       <% if (member) { %>
         <div class="form-actions">
             <a
-              href="/manager/reports/member/download?id=<%= encodeURIComponent(member.id) %>"
+              href="/manager/reports/member/download?code=<%= encodeURIComponent(member.member_code) %>"
             >
-              Download CSV
+              Download PDF
             </a>
         </div>
         <section class="report-details" aria-labelledby="member-heading">
@@ -70,17 +70,17 @@
           <dl class="member-details">
             <div>
               <dt>Name</dt>
-              <dd><%= member.name %></dd>
+              <dd><%= member.member_name %></dd>
             </div>
 
             <div>
               <dt>Member number</dt>
-              <dd><%= member.id %></dd>
+              <dd><%= member.member_code %></dd>
             </div>
 
             <div>
               <dt>Street address</dt>
-              <dd><%= member.street %></dd>
+              <dd><%= member.address %></dd>
             </div>
 
             <div>
@@ -95,7 +95,7 @@
 
             <div>
               <dt>ZIP code</dt>
-              <dd><%= member.zip %></dd>
+              <dd><%= member.zipcode %></dd>
             </div>
           </dl>
         </section>
@@ -121,7 +121,7 @@
             >
               <table class="members-table">
                 <caption class="visually-hidden">
-                  Services received by <%= member.name %>,
+                  Services received by <%= member.member_name %>,
                   sorted by date ascending
                 </caption>
 

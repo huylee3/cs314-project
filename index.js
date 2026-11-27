@@ -16,7 +16,7 @@ app.set("views", projectPath("./views/"));
 // Static files and form parsing.
 app.use(express.static(projectPath("./public/")));
 app.use("/pages", express.static(projectPath("./pages/")));
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: true }));
 
 // Shared landing page.
 app.get("/", (req, res) => {

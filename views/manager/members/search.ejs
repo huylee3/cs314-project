@@ -87,13 +87,13 @@
               <tbody>
                 <% members.forEach((member) => { %>
                   <tr>
-                    <td><%= member.id %></td>
+                    <td><%= member.member_code %></td>
                     <td>
                       <a
                         class="member-edit-link"
-                        href="/manager/members/edit?id=<%= member.id %>"
+                        href="/manager/members/edit?code=<%= member.member_code %>"
                       >
-                        <%= member.name %>
+                        <%= member.member_name %>
                       </a>
                     </td>
                     <td><%= member.city %>, <%= member.state %></td>

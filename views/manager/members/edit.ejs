@@ -25,17 +25,17 @@
         method="GET"
       >
         <div class="form-field">
-          <label for="member-id">Member</label>
+          <label for="member-code">Member</label>
 
-          <select id="member-id" name="id" required>
+          <select id="member-code" name="code" required>
             <option value="">Select a member</option>
 
             <% members.forEach((member) => { %>
               <option
-                value="<%= member.id %>"
-                <% if (member.id === selectedId) { %>selected<% } %>
+                value="<%= member.member_code %>"
+                <% if (member.member_code === selectedCode) { %>selected<% } %>
               >
-                <%= member.name %> — <%= member.id %>
+                <%= member.member_name %> — <%= member.member_code %>
               </option>
             <% }); %>
           </select>
@@ -53,12 +53,12 @@
       <% if (values) { %>
         <section aria-labelledby="details-heading">
           <h3 id="details-heading">
-            Details for member <%= values.id %>
+            Details for member <%= values.member_code %>
           </h3>
 
           <form
             class="member-form"
-            action="/manager/members/<%= values.id %>/edit"
+            action="/manager/members/<%= values.member_code %>/edit"
             method="POST"
           >
             <p class="form-note">
@@ -71,7 +71,7 @@
                 id="name"
                 name="name"
                 type="text"
-                value="<%= values.name %>"
+                value="<%= values.member_name %>"
                 required
               >
             </div>
@@ -82,7 +82,7 @@
                 id="street"
                 name="street"
                 type="text"
-                value="<%= values.street %>"
+                value="<%= values.address %>"
                 required
               >
             </div>
@@ -117,7 +117,7 @@
                   name="zip"
                   type="text"
                   inputmode="numeric"
-                  value="<%= values.zip %>"
+                  value="<%= values.zipcode %>"
                   required
                 >
               </div>

@@ -40,7 +40,7 @@
 
         <div class="form-actions">
           <button type="submit">Search</button>
-          <a href="/manager/services/search">Show all services</a>
+          <a href="/manager/services/search?q=">Show all services</a>
         </div>
       </form>
 
@@ -90,17 +90,17 @@
               <tbody>
                 <% services.forEach((service) => { %>
                   <tr>
-                    <td><%= service.code %></td>
+                    <td><%= service.service_code %></td>
                     <td>
                       <a
                         class="member-edit-link"
-                        href="/manager/services/edit?code=<%= encodeURIComponent(service.code) %>"
+                        href="/manager/services/edit?code=<%= encodeURIComponent(service.service_code) %>"
                       >
-                        <%= service.name %>
+                        <%= service.service_name %>
                       </a>
                     </td>
                     <td class="amount-column">
-                      <%= (service.feeCents / 100).toLocaleString(
+                      <%= (service.fee / 100).toLocaleString(
                         "en-US",
                         { style: "currency", currency: "USD" }
                       ) %>

@@ -27,17 +27,17 @@
         method="GET"
       >
         <div class="form-field">
-          <label for="provider-id">Provider</label>
+          <label for="provider-code">Provider</label>
 
-          <select id="provider-id" name="id" required>
+          <select id="provider-code" name="code" required>
             <option value="">Select a provider</option>
 
             <% providers.forEach((provider) => { %>
               <option
-                value="<%= provider.id %>"
-                <% if (provider.id === selectedId) { %>selected<% } %>
+                value="<%= provider.provider_code %>"
+                <% if (provider.provider_code === selectedCode) { %>selected<% } %>
               >
-                <%= provider.name %> — <%= provider.id %>
+                <%= provider.provider_name %> — <%= provider.provider_code %>
               </option>
             <% }); %>
           </select>
@@ -55,12 +55,12 @@
       <% if (values) { %>
         <section aria-labelledby="details-heading">
           <h3 id="details-heading">
-            Details for provider <%= values.id %>
+            Details for provider <%= values.provider_code %>
           </h3>
 
           <form
             class="member-form"
-            action="/manager/providers/<%= values.id %>/edit"
+            action="/manager/providers/<%= values.provider_code %>/edit"
             method="POST"
           >
             <p class="form-note">
@@ -73,7 +73,7 @@
                 id="name"
                 name="name"
                 type="text"
-                value="<%= values.name %>"
+                value="<%= values.provider_name %>"
                 required
               >
             </div>
@@ -84,7 +84,7 @@
                 id="street"
                 name="street"
                 type="text"
-                value="<%= values.street %>"
+                value="<%= values.address %>"
                 required
               >
             </div>
@@ -119,7 +119,7 @@
                   name="zip"
                   type="text"
                   inputmode="numeric"
-                  value="<%= values.zip %>"
+                  value="<%= values.zipcode %>"
                   required
                 >
               </div>

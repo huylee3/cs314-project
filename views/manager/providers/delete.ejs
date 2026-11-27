@@ -27,17 +27,17 @@
         method="GET"
       >
         <div class="form-field">
-          <label for="provider-id">Provider</label>
+          <label for="provider-code">Provider</label>
 
-          <select id="provider-id" name="id" required>
+          <select id="provider-code" name="code" required>
             <option value="">Select a provider</option>
 
             <% providers.forEach((item) => { %>
               <option
-                value="<%= item.id %>"
-                <% if (item.id === selectedId) { %>selected<% } %>
+                value="<%= item.provider_code %>"
+                <% if (item.provider_code === selectedCode) { %>selected<% } %>
               >
-                <%= item.name %> — <%= item.id %>
+                <%= item.provider_name %> — <%= item.provider_code %>
               </option>
             <% }); %>
           </select>
@@ -59,31 +59,31 @@
           <dl class="member-details">
             <div>
               <dt>Name</dt>
-              <dd><%= provider.name %></dd>
+              <dd><%= provider.provider_name %></dd>
             </div>
 
             <div>
               <dt>Provider number</dt>
-              <dd><%= provider.id %></dd>
+              <dd><%= provider.provider_code %></dd>
             </div>
 
             <div>
               <dt>Street address</dt>
-              <dd><%= provider.street %></dd>
+              <dd><%= provider.address %></dd>
             </div>
 
             <div>
               <dt>Location</dt>
               <dd>
                 <%= provider.city %>, <%= provider.state %>
-                <%= provider.zip %>
+                <%= provider.zipcode %>
               </dd>
             </div>
           </dl>
 
           <form
             class="member-form"
-            action="/manager/providers/<%= provider.id %>/delete"
+            action="/manager/providers/<%= provider.provider_code %>/delete"
             method="POST"
           >
 

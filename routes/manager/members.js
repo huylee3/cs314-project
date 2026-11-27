@@ -1,4 +1,10 @@
 import { Router } from "express";
+import { pool } from "../../utils/db-connection.js";
+import {
+  validate,
+  memberSchema,
+  confirmDeleteSchema
+} from "../../utils/validations.js";
 
 const router = Router();
 
@@ -13,31 +19,69 @@ router.get("/new", (req, res) => {
   });
 });
 
-router.post("/", (req, res) => {
-  // Backend: read name, street, city, state, zip from req.body into values.
-  // Check the details. Set errorMessage to an error message, or "" if valid.
+router.post("/", async (req, res) => {
+  const values = {
+    name: req.body.name,
+    street: req.body.street,
+    city: req.body.city,
+    state: req.body.state,
+    zip: req.body.zip
+  };
 
-  if (errorMessage) {
+  const parsed = validate(memberSchema, values);
+
+  if (!parsed.success) {
     return res.status(400).render("manager/members/add", {
       values,
-      message: errorMessage
+      message: parsed.error
     });
   }
 
-  // Backend: save the member successfully before continuing.
-  // If saving fails, show the form with values and an error message instead.
+  const { name, street, city, state, zip } = parsed.data;
+
+  const nextCodeResult = await pool.query({
+    text: `SELECT COALESCE(MAX(member_code::bigint), 100000000) + 1 AS next_code FROM members`
+  });
+  const memberCode = String(nextCodeResult.rows[0].next_code).padStart(9, "0");
+
+  try {
+    await pool.query({
+      text: `INSERT INTO members (member_code, member_name, address, city, state, zipcode, status) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      values: [memberCode, name, street, city, state, zip, "VALID"]
+    });
+  } catch (err) {
+    return res.status(400).render("manager/members/add", {
+      values,
+      message: "Error occured when adding member. Please retry."
+    });
+  }
 
   res.render("manager/members/add", {
-    values,
-    message: "Member added successfully."
+    values: {},
+    message: `Member added successfully. Member number: ${memberCode}.`
   });
 });
 
-router.get("/search", (req, res) => {
+router.get("/search", async (req, res) => {
   // Backend: read req.query.q into query (use "" before a search).
   // Find matching members by name or number and put them in members.
   // Use [] when there are no results or no search yet.
-  // Each result needs: id, name, city, state, status.
+  // Each result needs: member_code, member_name, city, state, status.
+  const query = req.query.q ?? "";
+
+  if (!query) {
+    return res.render("manager/members/search", {
+      query,
+      members: []
+    });
+  }
+
+  const sqlQuery = {
+    text: `SELECT member_code, member_name, address, city, state, zipcode, status FROM members WHERE (member_code ILIKE '%${query}%' OR member_name ILIKE '%${query}%') AND is_deleted = FALSE`
+  };
+
+  const result = await pool.query(sqlQuery);
+  const members = result.rows;
 
   res.render("manager/members/search", {
     query,
@@ -45,108 +89,207 @@ router.get("/search", (req, res) => {
   });
 });
 
-router.get("/edit", (req, res) => {
-  // Backend: load members for the selector (each needs id and name).
-  // Read req.query.id into selectedId (use "" if none was selected).
+router.get("/edit", async (req, res) => {
+  // Backend: load members for the selector (each needs member_code and member_name).
+  // Read req.query.code into selectedCode (use "" if none was selected).
   // Find the selected member; use null if none was selected or found.
-  // member needs: id, name, street, city, state, zip.
+  // member needs: member_code, member_name, address, city, state, zipcode.
+  const selectedCode = req.query.code;
 
-  res.status(selectedId && !member ? 404 : 200).render(
+  const sqlQuery = {
+    text: `SELECT * FROM members WHERE is_deleted = FALSE`
+  };
+
+  const result = await pool.query(sqlQuery);
+  const members = result.rows;
+  const member = members.find(item => item.member_code === selectedCode);
+
+  res.status(selectedCode && !member ? 404 : 200).render(
     "manager/members/edit",
     {
       members,
-      selectedId,
+      selectedCode,
       values: member ?? null,
-      message: selectedId && !member ? "Member not found." : ""
+      message: selectedCode && !member ? "Member not found." : ""
     }
   );
 });
 
-router.post("/:id/edit", (req, res) => {
-  // Backend: load members for the selector and find member using req.params.id.
-  // Use null if the member was not found.
+router.post("/:code/edit", async (req, res) => {
+  const code = req.params.code;
+  const values = {
+    name: req.body.name,
+    street: req.body.street,
+    city: req.body.city,
+    state: req.body.state,
+    zip: req.body.zip
+  };
 
-  if (!member) {
+  let sqlQuery = {
+    text: `SELECT * FROM members WHERE is_deleted = FALSE`
+  };
+
+  let result = await pool.query(sqlQuery);
+  const members = result.rows;
+
+  if (!code) {
     return res.status(404).render("manager/members/edit", {
       members,
-      selectedId: "",
+      selectedCode: "",
       values: null,
       message: "Member not found."
     });
   }
 
-  // Backend: read name, street, city, state, zip from req.body into values.
-  // Include the member's id in values so the form can submit again.
-  // Check the details. Set errorMessage to an error message, or "" if valid.
+  const member = members.find(item => code === item.member_code);
 
-  if (errorMessage) {
-    return res.status(400).render("manager/members/edit", {
+  if (!member) {
+    return res.status(404).render("manager/members/edit", {
       members,
-      selectedId: member.id,
-      values,
-      message: errorMessage
+      selectedCode: "",
+      values: null,
+      message: "Member not found."
     });
   }
 
-  // Backend: save the changes and refresh the selector's members list.
-  // If saving fails, show the form with values and an error message instead.
+  const parsed = validate(memberSchema, values);
+
+  if (!parsed.success) {
+    return res.status(400).render("manager/members/edit", {
+      members,
+      selectedCode: member.member_code,
+      values: {
+        member_code: code,
+        member_name: values.name,
+        address: values.street,
+        city: values.city,
+        state: values.state,
+        zipcode: values.zip
+      },
+      message: parsed.error
+    });
+  }
+
+  const { name, street, city, state, zip } = parsed.data;
+
+  sqlQuery = {
+    text: `UPDATE members SET member_name = $1, address = $2, city = $3, state = $4, zipcode = $5 WHERE member_code = $6 AND is_deleted = FALSE`,
+    values: [name, street, city, state, zip, code]
+  };
+
+  result = await pool.query(sqlQuery);
+
+  if (result.rowCount !== 1) {
+    return res.status(400).render("manager/members/edit", {
+      members,
+      selectedCode: member.member_code,
+      values: {
+        member_code: code,
+        member_name: name,
+        address: street,
+        city,
+        state,
+        zipcode: zip
+      },
+      message: "Error occured during updating. Please retry"
+    });
+  }
 
   res.render("manager/members/edit", {
     members,
-    selectedId: member.id,
-    values,
+    selectedCode: member.member_code,
+    values: {
+      member_code: code,
+      member_name: name,
+      address: street,
+      city,
+      state,
+      zipcode: zip
+    },
     message: "Member updated successfully."
   });
 });
 
-router.get("/delete", (req, res) => {
-  // Backend: load members for the selector (each needs id and name).
-  // Read req.query.id into selectedId (use "" if none was selected).
+router.get("/delete", async (req, res) => {
+  // Backend: load members for the selector (each needs member_code and member_name).
+  // Read req.query.code into selectedCode (use "" if none was selected).
   // Find the selected member; use null if none was selected or found.
-  // member needs: id, name, city, state, status.
+  // member needs: member_code, member_name, city, state, status.
+  const selectedCode = req.query.code;
 
-  res.status(selectedId && !member ? 404 : 200).render(
+  const sqlQuery = {
+    text: `SELECT * FROM members WHERE is_deleted = FALSE`
+  };
+
+  const result = await pool.query(sqlQuery);
+  const members = result.rows;
+
+  const member = members.find(item => item.member_code === selectedCode);
+
+  res.status(200).render(
     "manager/members/delete",
     {
       members,
-      selectedId,
+      selectedCode: selectedCode ?? null,
       member: member ?? null,
-      message: selectedId && !member ? "Member not found." : ""
+      message: selectedCode && !member ? "Member not found." : ""
     }
   );
 });
 
-router.post("/:id/delete", (req, res) => {
-  // Backend: load members for the selector and find member using req.params.id.
-  // Use null if the member was not found.
+router.post("/:code/delete", async (req, res) => {
+  const code = req.params.code;
+
+  let sqlQuery = {
+    text: `SELECT * FROM members WHERE is_deleted = FALSE`
+  };
+
+  let result = await pool.query(sqlQuery);
+  let members = result.rows;
+
+  const member = members.find(item => code === item.member_code);
 
   if (!member) {
     return res.status(404).render("manager/members/delete", {
       members,
-      selectedId: "",
+      selectedCode: "",
       member: null,
       message: "Member not found."
     });
   }
 
-  // Backend: check req.body.confirm and whether deletion is allowed.
-  // Set errorMessage to an error message, or "" if valid.
+  const parsed = validate(confirmDeleteSchema, { confirm: req.body.confirm });
 
-  if (errorMessage) {
+  if (!parsed.success) {
     return res.status(400).render("manager/members/delete", {
       members,
-      selectedId: member.id,
+      selectedCode: member.member_code,
       member,
-      message: errorMessage
+      message: parsed.error
     });
   }
 
-  // Backend: delete the member and refresh members to exclude that record.
-  // If deletion fails, show the selected member and an error message instead.
+  sqlQuery = {
+    text: `UPDATE members SET is_deleted = $1 WHERE member_code = $2 AND is_deleted = FALSE`,
+    values: [true, code]
+  };
+
+  result = await pool.query(sqlQuery);
+
+  if (result.rowCount !== 1) {
+    return res.status(400).render("manager/members/delete", {
+      members,
+      selectedCode: member.member_code,
+      member,
+      message: "Error occured when deleting member"
+    });
+  }
+
+  members = members.filter(item => item.member_code !== member.member_code);
 
   res.render("manager/members/delete", {
     members,
-    selectedId: "",
+    selectedCode: "",
     member: null,
     message: "Member deleted successfully."
   });

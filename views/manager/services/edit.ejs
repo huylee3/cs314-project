@@ -34,10 +34,10 @@
 
             <% services.forEach((service) => { %>
               <option
-                value="<%= service.code %>"
-                <% if (service.code === selectedCode) { %>selected<% } %>
+                value="<%= service.service_code %>"
+                <% if (service.service_code === selectedCode) { %>selected<% } %>
               >
-                <%= service.name %> — <%= service.code %>
+                <%= service.service_name %> — <%= service.service_code %>
               </option>
             <% }); %>
           </select>
@@ -55,12 +55,12 @@
       <% if (values) { %>
         <section aria-labelledby="details-heading">
           <h3 id="details-heading">
-            Details for service <%= values.code %>
+            Details for service <%= values.service_code %>
           </h3>
 
           <form
             class="member-form"
-            action="/manager/services/<%= encodeURIComponent(values.code) %>/edit"
+            action="/manager/services/<%= encodeURIComponent(values.service_code) %>/edit"
             method="POST"
           >
             <p class="form-note">
@@ -74,7 +74,7 @@
                 id="name"
                 name="name"
                 type="text"
-                value="<%= values.name %>"
+                value="<%= values.service_name %>"
                 required
               >
             </div>
