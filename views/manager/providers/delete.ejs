@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete Provider | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "providers" }) %>
+
+    <main>
+      <a class="back-link" href="/manager/providers">
+        ← Back to providers
+      </a>
+
+      <header class="page-heading">
+        <h2>Delete provider</h2>
+        <p>Select a provider and review their details before continuing.</p>
+      </header>
+
+      <form
+        class="member-form"
+        action="/manager/providers/delete"
+        method="GET"
+      >
+        <div class="form-field">
+          <label for="provider-code">Provider</label>
+
+          <select id="provider-code" name="code" required>
+            <option value="">Select a provider</option>
+
+            <% providers.forEach((item) => { %>
+              <option
+                value="<%= item.provider_code %>"
+                <% if (item.provider_code === selectedCode) { %>selected<% } %>
+              >
+                <%= item.provider_name %> — <%= item.provider_code %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Review provider</button>
+        </div>
+      </form>
+
+      <% if (message) { %>
+        <p class="form-message" role="status"><%= message %></p>
+      <% } %>
+
+      <% if (provider) { %>
+        <section class="delete-review" aria-labelledby="review-heading">
+          <h3 id="review-heading">Review selected provider</h3>
+
+          <dl class="member-details">
+            <div>
+              <dt>Name</dt>
+              <dd><%= provider.provider_name %></dd>
+            </div>
+
+            <div>
+              <dt>Provider number</dt>
+              <dd><%= provider.provider_code %></dd>
+            </div>
+
+            <div>
+              <dt>Street address</dt>
+              <dd><%= provider.address %></dd>
+            </div>
+
+            <div>
+              <dt>Location</dt>
+              <dd>
+                <%= provider.city %>, <%= provider.state %>
+                <%= provider.zipcode %>
+              </dd>
+            </div>
+          </dl>
+
+          <form
+            class="member-form"
+            action="/manager/providers/<%= provider.provider_code %>/delete"
+            method="POST"
+          >
+
+            <label class="confirmation-check" for="confirm-delete">
+              <input
+                id="confirm-delete"
+                name="confirm"
+                type="checkbox"
+                value="yes"
+                required
+              >
+              <span>
+                I have reviewed the name and provider number above.
+              </span>
+            </label>
+
+            <div class="form-actions">
+              <button class="danger-button" type="submit">
+                Delete provider
+              </button>
+              <a href="/manager/providers">Cancel</a>
+            </div>
+          </form>
+        </section>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search Providers | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "providers" }) %>
+
+    <main>
+      <a class="back-link" href="/manager/providers">
+        ← Back to providers
+      </a>
+
+      <header class="page-heading">
+        <h2>Search providers</h2>
+        <p>Find a provider by name or provider number.</p>
+      </header>
+
+      <form
+        class="member-form"
+        action="/manager/providers/search"
+        method="GET"
+        role="search"
+      >
+
+        <div class="form-field">
+          <label for="provider-search">Name or provider number</label>
+          <input
+            id="provider-search"
+            name="q"
+            type="search"
+            placeholder="For example, Jordan or 100000001"
+            value="<%= query %>"
+          >
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Search</button>
+          <a href="/manager/providers/search">Clear search</a>
+        </div>
+      </form>
+
+      <section class="search-results" aria-labelledby="results-heading">
+        <h3 id="results-heading">Search results</h3>
+
+        <% if (!query) { %>
+          <p class="empty-state">
+            Enter a name or provider number to begin.
+          </p>
+
+        <% } else if (providers.length === 0) { %>
+          <p class="empty-state">
+            No providers found for “<%= query %>”.
+            Try another name or provider number.
+          </p>
+
+        <% } else { %>
+          <p class="results-summary">
+            <%= providers.length %>
+            <%= providers.length === 1 ? "provider" : "providers" %>
+            found for “<%= query %>”.
+          </p>
+
+          <div
+            class="table-scroll"
+            role="region"
+            aria-label="Provider search results"
+            tabindex="0"
+          >
+            <table class="members-table">
+              <caption class="visually-hidden">
+                Providers matching your search
+              </caption>
+
+              <thead>
+                <tr>
+                  <th scope="col">Provider number</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Location</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <% providers.forEach((provider) => { %>
+                  <tr>
+                    <td><%= provider.provider_code %></td>
+                    <td>
+                      <a
+                        class="member-edit-link"
+                        href="/manager/providers/edit?code=<%= provider.provider_code %>"
+                      >
+                        <%= provider.provider_name %>
+                      </a>
+                    </td>
+                    <td>
+                      <%= provider.city %>, <%= provider.state %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "services" }) %>
+
+    <main>
+      <a class="back-link" href="/manager/services">
+        ← Back to services
+      </a>
+
+      <header class="page-heading">
+        <h2>Services</h2>
+        <p>Browse service codes, descriptions, and fees.</p>
+      </header>
+      
+      <form
+        class="member-form"
+        action="/manager/services/search"
+        method="GET"
+        role="search"
+      >
+
+        <div class="form-field">
+          <label for="service-search">Service name or code</label>
+          <input
+            id="service-search"
+            name="q"
+            type="search"
+            placeholder="For example, nutrition or 100001"
+            value="<%= query %>"
+          >
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Search</button>
+          <a href="/manager/services/search?q=">Show all services</a>
+        </div>
+      </form>
+
+      <section class="search-results" aria-labelledby="services-heading">
+        <h3 id="services-heading">Service directory</h3>
+
+        <% if (services.length === 0) { %>
+          <p class="empty-state">
+            <% if (query) { %>
+              No services found for “<%= query %>”.
+              Try another name or service code.
+            <% } else { %>
+              No services are available yet.
+            <% } %>
+          </p>
+
+        <% } else { %>
+          <p class="results-summary">
+            <%= services.length %>
+            <%= services.length === 1 ? "service" : "services" %>
+            <% if (query) { %>
+              found for “<%= query %>”
+            <% } else { %>
+              available
+            <% } %>.
+          </p>
+
+          <div
+            class="table-scroll"
+            role="region"
+            aria-label="Service directory"
+            tabindex="0"
+          >
+            <table class="members-table">
+              <caption class="visually-hidden">
+                Service codes, names, and fees in US dollars
+              </caption>
+
+              <thead>
+                <tr>
+                  <th scope="col">Service code</th>
+                  <th scope="col">Service name</th>
+                  <th scope="col" class="amount-column">Fee (USD)</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <% services.forEach((service) => { %>
+                  <tr>
+                    <td><%= service.service_code %></td>
+                    <td>
+                      <a
+                        class="member-edit-link"
+                        href="/manager/services/edit?code=<%= encodeURIComponent(service.service_code) %>"
+                      >
+                        <%= service.service_name %>
+                      </a>
+                    </td>
+                    <td class="amount-column">
+                      <%= (service.fee / 100).toLocaleString(
+                        "en-US",
+                        { style: "currency", currency: "USD" }
+                      ) %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

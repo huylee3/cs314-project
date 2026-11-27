@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "reports" }) %>
+
+    <main>
+      <header class="page-heading">
+        <h2>Reports</h2>
+      </header>
+
+      <section aria-label="Available reports">
+
+        <ul class="action-list">
+          <li>
+            <a href="/manager/reports/member">
+              <span>Member report</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>
+              Member details and services received, ordered by service date.
+            </p>
+          </li>
+
+          <li>
+            <a href="/manager/reports/provider">
+              <span>Provider report</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>
+              Provider details, service records, and weekly consultation
+              and fee totals.
+            </p>
+          </li>
+
+          <li>
+            <a href="/manager/reports/accounts-payable">
+              <span>Accounts payable report</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>
+              Consultation counts and fees by provider, with overall totals.
+            </p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

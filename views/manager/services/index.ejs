@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Services | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "services" }) %>
+
+    <main>
+      <header class="page-heading">
+        <h2>Services</h2>
+      </header>
+
+      <section aria-label="Service actions">
+
+        <ul class="action-list">
+          <li>
+            <a href="/manager/services/new">
+              <span>Add service</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Register a service and its fee.</p>
+          </li>
+
+          <li>
+            <a href="/manager/services/search">
+              <span>Search services</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Find service codes, names, and fees.</p>
+          </li>
+
+          <li>
+            <a href="/manager/services/edit">
+              <span>Edit service</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Update an existing service’s information.</p>
+          </li>
+
+          <li>
+            <a href="/manager/services/delete">
+              <span>Delete service</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <p>Review and remove a service.</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

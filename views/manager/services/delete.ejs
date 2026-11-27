@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete Service | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "services" }) %>
+
+    <main>
+      <a class="back-link" href="/manager/services">
+        ← Back to services
+      </a>
+
+      <header class="page-heading">
+        <h2>Delete service</h2>
+        <p>Select a service and review its details before continuing.</p>
+      </header>
+
+      <form
+        class="member-form"
+        action="/manager/services/delete"
+        method="GET"
+      >
+        <div class="form-field">
+          <label for="service-code">Service</label>
+
+          <select id="service-code" name="code" required>
+            <option value="">Select a service</option>
+
+            <% services.forEach((item) => { %>
+              <option
+                value="<%= item.service_code %>"
+                <% if (item.service_code === selectedCode) { %>selected<% } %>
+              >
+                <%= item.service_name %> — <%= item.service_code %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Review service</button>
+        </div>
+      </form>
+
+      <% if (message) { %>
+        <p class="form-message" role="status"><%= message %></p>
+      <% } %>
+
+      <% if (service) { %>
+        <section class="delete-review" aria-labelledby="review-heading">
+          <h3 id="review-heading">Review selected service</h3>
+
+          <dl class="member-details">
+            <div>
+              <dt>Service name</dt>
+              <dd><%= service.service_name %></dd>
+            </div>
+
+            <div>
+              <dt>Service code</dt>
+              <dd><%= service.service_code %></dd>
+            </div>
+
+            <div>
+              <dt>Fee (USD)</dt>
+              <dd>
+                <%= (service.fee / 1).toLocaleString(
+                  "en-US",
+                  { style: "currency", currency: "USD" }
+                ) %>
+              </dd>
+            </div>
+          </dl>
+
+          <form
+            class="member-form"
+            action="/manager/services/<%= encodeURIComponent(service.service_code) %>/delete"
+            method="POST"
+          >
+
+            <label class="confirmation-check" for="confirm-delete">
+              <input
+                id="confirm-delete"
+                name="confirm"
+                type="checkbox"
+                value="yes"
+                required
+              >
+              <span>
+                I have reviewed the service name and code above.
+              </span>
+            </label>
+
+            <div class="form-actions">
+              <button class="danger-button" type="submit">
+                Delete service
+              </button>
+              <a href="/manager/services">Cancel</a>
+            </div>
+          </form>
+        </section>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>

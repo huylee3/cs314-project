@@ -1,0 +1,39 @@
+<%
+  const currentSection =
+    typeof activeSection === "string" ? activeSection : "members";
+
+  const navigation = [
+    { key: "members", label: "Members", href: "/manager" },
+    { key: "providers", label: "Providers", href: "/manager/providers" },
+    { key: "services", label: "Services", href: "/manager/services" },
+    { key: "reports", label: "Reports", href: "/manager/reports" },
+    { key: "eft", label: "EFT Files", href: "/manager/eft" },
+    {
+      key: "weekly-reports",
+      label: "Weekly Reports",
+      href: "/manager/weekly-reports"
+    }
+  ];
+%>
+
+<aside class="sidebar">
+  <header>
+    <h1>ChocAn</h1>
+    <p>Manager dashboard</p>
+  </header>
+
+  <nav aria-label="Manager sections">
+    <% navigation.forEach((item) => { %>
+      <a
+        href="<%= item.href %>"
+        <% if (currentSection === item.key) { %>
+          aria-current="page"
+        <% } %>
+      >
+        <%= item.label %>
+      </a>
+    <% }); %>
+  </nav>
+
+  <a class="home-link" href="/">Back to home</a>
+</aside>

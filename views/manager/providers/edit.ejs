@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Provider | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "providers" }) %>
+
+    <main>
+      <a class="back-link" href="/manager/providers">
+        ← Back to providers
+      </a>
+
+      <header class="page-heading">
+        <h2>Edit provider</h2>
+        <p>Select a provider to update their details.</p>
+      </header>
+
+      <form
+        class="member-form"
+        action="/manager/providers/edit"
+        method="GET"
+      >
+        <div class="form-field">
+          <label for="provider-code">Provider</label>
+
+          <select id="provider-code" name="code" required>
+            <option value="">Select a provider</option>
+
+            <% providers.forEach((provider) => { %>
+              <option
+                value="<%= provider.provider_code %>"
+                <% if (provider.provider_code === selectedCode) { %>selected<% } %>
+              >
+                <%= provider.provider_name %> — <%= provider.provider_code %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Load provider</button>
+        </div>
+      </form>
+
+      <% if (message) { %>
+        <p class="form-message" role="status"><%= message %></p>
+      <% } %>
+
+      <% if (values) { %>
+        <section aria-labelledby="details-heading">
+          <h3 id="details-heading">
+            Details for provider <%= values.provider_code %>
+          </h3>
+
+          <form
+            class="member-form"
+            action="/manager/providers/<%= values.provider_code %>/edit"
+            method="POST"
+          >
+            <p class="form-note">
+              All fields are required.
+            </p>
+
+            <div class="form-field">
+              <label for="name">Provider name</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                value="<%= values.provider_name %>"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="street">Street address</label>
+              <input
+                id="street"
+                name="street"
+                type="text"
+                value="<%= values.address %>"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="city">City</label>
+              <input
+                id="city"
+                name="city"
+                type="text"
+                value="<%= values.city %>"
+                required
+              >
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="state">State</label>
+                <input
+                  id="state"
+                  name="state"
+                  type="text"
+                  value="<%= values.state %>"
+                  required
+                >
+              </div>
+
+              <div class="form-field">
+                <label for="zip">ZIP code</label>
+                <input
+                  id="zip"
+                  name="zip"
+                  type="text"
+                  inputmode="numeric"
+                  value="<%= values.zipcode %>"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit">Save changes</button>
+              <a href="/manager/providers">Cancel</a>
+            </div>
+          </form>
+        </section>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>

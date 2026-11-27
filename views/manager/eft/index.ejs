@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EFT Files | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "eft" }) %>
+
+    <main>
+      <header class="page-heading">
+        <h2>EFT files</h2>
+      </header>
+
+      <p class="form-message">
+        Reporting period: <%= periodLabel %>.
+        No money is transferred.
+      </p>
+
+      <section class="search-results" aria-label="Available files">
+
+        <% if (payments.length === 0) { %>
+          <p class="empty-state">
+            No providers are owed money during this period.
+          </p>
+        <% } else { %>
+          <div
+            class="table-scroll"
+            role="region"
+            aria-label="Available EFT files"
+            tabindex="0"
+          >
+            <table class="members-table">
+              <caption class="visually-hidden">
+                Provider payment amounts and individual EFT downloads
+                for <%= periodLabel %>
+              </caption>
+
+              <thead>
+                <tr>
+                  <th scope="col">Provider number</th>
+                  <th scope="col">Provider name</th>
+                  <th scope="col" class="amount-column">
+                    Transfer amount (USD)
+                  </th>
+                  <th scope="col">File</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <% payments.forEach((provider) => { %>
+                  <tr>
+                    <td><%= provider.id %></td>
+                    <td><%= provider.name %></td>
+                    <td class="amount-column">
+                      $<%= (provider.totalFeeCents / 100).toFixed(2) %>
+                    </td>
+                    <td>
+                      <a
+                        class="member-edit-link"
+                        href="/manager/eft/<%= encodeURIComponent(provider.id) %>/download"
+                        aria-label="Download CSV for <%= provider.name %>"
+                      >
+                        Download CSV
+                      </a>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="report-details" aria-labelledby="summary-heading">
+        <h3 id="summary-heading">File summary</h3>
+
+        <dl class="member-details">
+          <div>
+            <dt>Available files</dt>
+            <dd><%= payments.length %></dd>
+          </div>
+
+          <div>
+            <dt>Total amount</dt>
+            <dd>$<%= (totalAmountCents / 100).toFixed(2) %></dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

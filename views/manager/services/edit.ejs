@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Service | ChocAn</title>
+  <link rel="stylesheet" href="/style/manager-dashboard.css">
+</head>
+
+<body>
+  <div class="dashboard">
+    <%- include("../partials/sidebar", { activeSection: "services" }) %>
+
+    <main>
+      <a class="back-link" href="/manager/services">
+        ← Back to services
+      </a>
+
+      <header class="page-heading">
+        <h2>Edit service</h2>
+        <p>Select a service to update its name and fee.</p>
+      </header>
+
+      <form
+        class="member-form"
+        action="/manager/services/edit"
+        method="GET"
+      >
+        <div class="form-field">
+          <label for="service-code">Service</label>
+
+          <select id="service-code" name="code" required>
+            <option value="">Select a service</option>
+
+            <% services.forEach((service) => { %>
+              <option
+                value="<%= service.service_code %>"
+                <% if (service.service_code === selectedCode) { %>selected<% } %>
+              >
+                <%= service.service_name %> — <%= service.service_code %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Load service</button>
+        </div>
+      </form>
+
+      <% if (message) { %>
+        <p class="form-message" role="status"><%= message %></p>
+      <% } %>
+
+      <% if (values) { %>
+        <section aria-labelledby="details-heading">
+          <h3 id="details-heading">
+            Details for service <%= values.service_code %>
+          </h3>
+
+          <form
+            class="member-form"
+            action="/manager/services/<%= encodeURIComponent(values.service_code) %>/edit"
+            method="POST"
+          >
+            <p class="form-note">
+              All fields are required.
+              The service code stays unchanged.
+            </p>
+
+            <div class="form-field">
+              <label for="name">Service name</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                value="<%= values.service_name %>"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="fee">Fee (USD)</label>
+              <input
+                id="fee"
+                name="fee"
+                type="text"
+                inputmode="decimal"
+                pattern="[0-9]+([.][0-9]{1,2})?"
+                title="Enter a nonnegative amount with up to two decimal places."
+                value="<%= values.fee %>"
+                aria-describedby="fee-help"
+                required
+              >
+              <small id="fee-help" class="form-note">
+                Enter dollars without a currency symbol, such as 75.00.
+              </small>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit">Save changes</button>
+              <a href="/manager/services">Cancel</a>
+            </div>
+          </form>
+        </section>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>
