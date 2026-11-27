@@ -50,6 +50,9 @@ JOIN services s
 
 WHERE sr.date_of_service BETWEEN
     DATE '2026-09-14' AND DATE '2026-09-20'
+    AND m.is_deleted = FALSE
+    AND p.is_deleted = FALSE
+    AND s.is_deleted = FALSE
 
 ORDER BY
     sr.date_of_service,
@@ -94,6 +97,9 @@ JOIN services s
     ON sr.service_code = s.service_code
 
 WHERE p.provider_code = '900000001'
+    AND p.is_deleted = FALSE
+    AND m.is_deleted = FALSE
+    AND s.is_deleted = FALSE
 
 ORDER BY
     sr.date_of_service,
@@ -141,6 +147,9 @@ JOIN services s
     ON sr.service_code = s.service_code
 
 WHERE m.member_code = '100000001'
+    AND m.is_deleted = FALSE
+    AND p.is_deleted = FALSE
+    AND s.is_deleted = FALSE
 
 ORDER BY
     sr.date_of_service,

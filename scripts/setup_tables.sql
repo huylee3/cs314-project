@@ -24,7 +24,8 @@ CREATE TABLE members (
     zipcode VARCHAR(5) NOT NULL
         CHECK (zipcode ~ '^[0-9]{5}$'),
     status VARCHAR(10) NOT NULL DEFAULT 'VALID'
-        CHECK (status IN ('VALID', 'SUSPENDED'))
+        CHECK (status IN ('VALID', 'SUSPENDED')),
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 
@@ -40,7 +41,8 @@ CREATE TABLE providers (
     city VARCHAR(14) NOT NULL,
     state CHAR(2) NOT NULL,
     zipcode VARCHAR(5) NOT NULL
-        CHECK (zipcode ~ '^[0-9]{5}$')
+        CHECK (zipcode ~ '^[0-9]{5}$'),
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 
@@ -53,7 +55,8 @@ CREATE TABLE services (
         CHECK (service_code ~ '^[0-9]{6}$'),
     service_name VARCHAR(20) NOT NULL,
     fee NUMERIC(5,2) NOT NULL
-        CHECK (fee >= 0)
+        CHECK (fee >= 0),
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 
