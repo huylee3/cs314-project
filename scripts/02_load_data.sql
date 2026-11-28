@@ -218,6 +218,23 @@ FROM
 ) AS demo_data
 (service_date, provider_code, member_code, service_code, comments, fee_paid);
 
+INSERT INTO users (username, password, role)
+VALUES 
+('kaffeeeeeen', 'manager', 'MANAGER'),
+('huylee3', 'manager', 'MANAGER'),
+('brandonsneed023', 'manager', 'MANAGER'),
+('moon-prj', 'manager', 'MANAGER'),
+('Nathan0722', 'manager', 'MANAGER'),
+('Sweet Recovery Center', 'provider', 'PROVIDER'), 
+('Cocoa Care Clinic', 'provider', 'PROVIDER'), 
+('Truffle Medical Group', 'provider', 'PROVIDER'), 
+('Golden Chocolate Health', 'provider', 'PROVIDER'), 
+('Pacific Wellness Group', 'provider', 'PROVIDER'), 
+('Rocky Mountain Recovery', 'provider', 'PROVIDER'), 
+('Mile High Health Services', 'provider', 'PROVIDER'), 
+('Midwest Cocoa Clinic', 'provider', 'PROVIDER'), 
+('Lakefront Wellness Center', 'provider', 'PROVIDER'), 
+('Chocolate Health Partners', 'provider', 'PROVIDER');
 
 COMMIT;
 

@@ -45,6 +45,18 @@ CREATE TABLE providers (
     is_deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 
+-- =========================================================
+-- 3. USERS
+-- =========================================================
+
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL
+        CHECK (role IN ('MANAGER', 'PROVIDER')),
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
 
 -- =========================================================
 -- 4. SERVICES

@@ -1,4 +1,5 @@
 import express from "express";
+import session from "express-session";
 import { fileURLToPath } from "node:url";
 import managerRouter from "./routes/manager/index.js";
 import providerRouter from "./routes/provider/index.js";
@@ -18,14 +19,21 @@ app.use(express.static(projectPath("./public/")));
 app.use("/pages", express.static(projectPath("./pages/")));
 app.use(express.urlencoded({ extended: true }));
 
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || "chocan-dev-secret-key",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      maxAge: 1000 * 60 * 60 * 2 // 2 hours
+    }
+  })
+);
+
 // Shared landing page.
 app.get("/", (req, res) => {
   res.sendFile(projectPath("./pages/index.html"));
-});
-
-// Provider team can move this into its own router later.
-app.get("/provider/login", (req, res) => {
-  res.sendFile(projectPath("./pages/provider/login.html"));
 });
 
 // All Manager routes start with /manager.

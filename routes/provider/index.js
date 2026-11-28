@@ -3,6 +3,75 @@ import { pool } from "../../utils/db-connection.js";
 
 const router = Router();
 
+function requireProviderAuth(req, res, next) {
+    if (req.session && req.session.user && req.session.user.role === "PROVIDER") {
+        return next();
+    }
+    return res.redirect("provider/login");
+}
+
+// Display the Provider login page
+router.get("/login", (req, res) => {
+    if (req.session && req.session.user && req.session.user.role === "PROVIDER") {
+        return res.redirect("/provider");
+    }
+    res.render("provider/login", { errorMessage: null, username: "" });
+});
+
+// Verify credentials and role
+router.post("/login", async (req, res, next) => {
+    const username = (req.body.username || "").trim();
+    const password = req.body.password || "";
+
+    if (!username || !password) {
+        return res.status(400).render("provider/login", {
+            errorMessage: "Username and password are required.",
+            username
+        });
+    }
+
+    try {
+        const result = await pool.query({
+            text: `SELECT user_id AS id,
+                   username,
+                   password,
+                   role
+                   FROM users
+                   WHERE username = $1 AND is_deleted = FALSE`,
+            values: [username]
+        });
+
+        const user = result.rows[0] || null;
+
+        if (!user || user.password !== password) {
+            return res.status(401).render("provider/login", {
+                errorMessage: "Invalid username or password.",  
+                username
+            });
+        }
+
+        if (user.role !== "PROVIDER") {
+            return res.status(403).render("provider/login", {
+                errorMessage: "Access denied. Provider privileges required.",
+                username
+            });
+        }
+
+        req.session.user = {
+            id: user.id,
+            username: user.username,
+            role: user.role
+        };
+
+        return res.redirect("/provider");
+    } catch (err) {
+        next(err);
+    }
+});
+
+// Protect routes defined below
+router.use(requireProviderAuth);
+
 // Display the Provider dashboard
 router.get("/", (req, res) => {
     res.render("provider/dashboard");
