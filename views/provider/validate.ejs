@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Validate member | ChocAn</title>
+        <link rel="stylesheet" href="/style/provider-dashboard.css">
+    </head>
+    <body>
+        <div class="provider-dashboard">
+            <%- include("./partials/sidebar", { activeSection: "validate" }) %>
+            <main class="dashboard-content">
+                <header class="dashboard-header">
+                    <h1>Validate Member</h1>
+                    <p>Enter a member number to check their eligibility.</p>
+                </header>
+                <form method="POST" action="/provider/validate" class="validation-form">
+                    <label for="memberNumber">Member Number</label>
+                    <input type="text" name="memberNumber" required>
+                    <button type="submit">Validate Member</button>
+                </form>
+                <% if (member) { %>
+                    <div class="validation-result">
+                        <h2>Member Information</h2>
+                        <p><strong>Name:</strong> <%= member.name %></p>
+                        <p><strong>Member Number:</strong> <%= member.id %></p>
+                        <p><strong>Status:</strong> <%= member.status %></p>
+
+                        <% if (validationStatus === "VALID") { %>
+                            <p>Member is eligible to receive services.</p>
+                        <% } else if (validationStatus === "SUSPENDED") { %>
+                            <p>Member is suspended and not eligible to receive services.</p>
+                        <% } %>
+                    </div>
+                <% } else if (validationStatus === "Not Found") { %>
+                    <div class="validation-result">
+                        <p>Member not found.</p>
+                    </div>
+                <% } %>
+            </main>
+        </div>
+    </body>
+</html>

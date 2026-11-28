@@ -1,7 +1,7 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
 import managerRouter from "./routes/manager/index.js";
-
+import providerRouter from "./routes/provider/index.js";
 
 const app = express();
 const port = 3000;
@@ -30,6 +30,9 @@ app.get("/provider/login", (req, res) => {
 
 // All Manager routes start with /manager.
 app.use("/manager", managerRouter);
+
+// All Provider routes start with /provider.
+app.use("/provider", providerRouter);
 
 app.listen(port, () => {
   console.log(`App: http://localhost:${port}`);

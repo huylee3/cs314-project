@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provider Directory | ChocAn</title>
+    <link rel="stylesheet" href="/style/provider-dashboard.css">
+</head>
+<body>
+    <div class="provider-dashboard">
+        <%- include("./partials/sidebar", { activeSection: "directory" }) %>
+
+        <main class="dashboard-content">
+            <header class="dashboard-header">
+                <h1>Provider Directory</h1>
+                <p>View available services, service codes, and fees.</p>
+            </header>
+
+            <section class="provider-directory-section">
+                <h2>Available Services</h2>
+
+                <form method="GET" action="/provider/directory" class="directory-search">
+                    <input
+                        type="search"
+                        name="search"
+                        placeholder="Search by service name or code"
+                        aria-label="Search services"
+                        value="<%= search %>"
+                    >
+                    <button type="submit">Search</button>
+                    <a href="/provider/directory">Clear</a>
+                </form>
+                <a href="/provider/directory/download" class="download-button">
+                    Download Provider Directory
+                </a>
+                <table class="directory-table">
+                    <thead>
+                        <tr>
+                            <th>Service Name</th>
+                            <th>Service Code</th>
+                            <th>Fee</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (services.length === 0) { %>
+                            <tr>
+                                <td colspan="3" class="no-results">No matching services found.</td>
+                            </tr>
+                        <% } %>
+                        <% services.forEach((service) => { %>
+                            <tr>
+                                <td><%= service.name %></td>
+                                <td><%= service.code %></td>
+                                <td>$<%= service.fee %></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

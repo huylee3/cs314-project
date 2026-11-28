@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Record Services | ChocAn</title>
+    <link rel="stylesheet" href="/style/provider-dashboard.css">
+</head>
+<body>
+    <%- include("./partials/sidebar", { activeSection: "services" }) %>
+    <div class="provider-dashboard">
+        <main class="dashboard-content">
+            <header class="dashboard-header">
+                <h1>Record Services</h1>
+                <p>Record a healthcare service provided to a member.</p>
+            </header>
+            <% if (typeof errorMessage !== "undefined" && errorMessage) { %>
+                <p class="error-message"><%= errorMessage %></p>
+            <% } %>
+            <% if (typeof successMessage !== "undefined" && successMessage) { %>
+                <div class="success-message">
+                    <p><%= successMessage %></p>
+                    <p><strong>Service:</strong> <%= savedRecord.serviceName %></p>
+                    <p><strong>Fee:</strong> $<%= savedRecord.fee %></p>
+                </div>
+            <% } %>
+            <section class="record-service-section">
+                <h2>Service Information</h2>
+                <form method="POST" action="/provider/services" class="service-form">
+                    <div class="form-group">
+                        <label for="providerId">Provider</label>
+                        <select id="providerId" name="providerId" required>
+                            <option value="">Select Provider</option>
+                            <% providers.forEach((provider) => { %>
+                                <option value="<%= provider.id %>">
+                                    <%= provider.name %>
+                                </option>
+                            <% }); %>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="memberNumber">Member Number</label>
+                        <input type="text" id="memberNumber" name="memberNumber" maxlength="9" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="serviceDate">Service Date</label>
+                        <input type="date" id="serviceDate" name="serviceDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="serviceCode">Service Code</label>
+                        <input type="text" id="serviceCode" name="serviceCode" maxlength="6" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="comments">Comments (Optional)</label>
+                        <textarea id="comments" name="comments" rows="4"></textarea>
+                    </div>
+                    <button type="submit">Record Service</button>
+                </form>
+            </section>
+            <% if (typeof member !== "undefined" && member && typeof service !== "undefined" && service) { %>
+                <section class="service-confirmation">
+                    <h2>Confirm Service</h2>
+                    <p><strong>Provider:</strong> <%= provider.name %></p>
+
+                    <p><strong>Member:</strong> <%= member.name %></p>
+                    <p><strong>Service:</strong> <%= service.name %></p>
+                    <p><strong>Date:</strong> <%= serviceDate %></p>
+                    <p><strong>Fee:</strong> $<%= service.fee %></p>
+
+                    <form method="POST" action="/provider/services/confirm">
+                        <input type="hidden" name="providerId" value="<%= providerId %>">
+                        <input type="hidden" name="memberNumber" value="<%= member.id %>">
+                        <input type="hidden" name="serviceCode" value="<%= service.code %>">
+                        <input type="hidden" name="serviceDate" value="<%= serviceDate %>">
+                        <input type="hidden" name="comments" value="<%= comments %>">
+
+                        <button type="submit">Confirm Service</button>
+                    </form>
+                </section>
+
+            <% } %>
+        </main>
+    </div>
+</body>
+</html>

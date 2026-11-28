@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Provider Dashboard | ChocAn</title>
+        <link rel="stylesheet" href="/style/provider-dashboard.css">
+    </head>
+    <body>
+        <div class="provider-dashboard">
+            <%- include("./partials/sidebar") %>
+            <main class="dashboard-content">
+                <header class="dashboard-header">
+                    <h1>Provider Dashboard</h1>
+                    <p>Welcome to the ChocAn Provider Portal.</p>
+                </header>
+                <section class="quick-actions">
+                    <h2>Quick Actions</h2>
+                    <div class="action-grid">
+                        <a class="action-card" href="/provider/validate">
+                            <h3>Verify Member</h3>
+                            <p>Verify if a member is eligible to receive ChocAn services.</p>
+                        </a>
+                        <a class="action-card" href="/provider/services">
+                            <h3>Record Services</h3>
+                            <p>Record a service provided to a member.</p>
+                        </a>
+                        <a class="action-card" href="/provider/directory">
+                            <h3>Provider Directory</h3>
+                            <p>Look up service codes, descriptions, and fees.</p>
+                        </a>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>
