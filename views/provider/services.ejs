@@ -21,7 +21,7 @@
                 <div class="success-message">
                     <p><%= successMessage %></p>
                     <p><strong>Service:</strong> <%= savedRecord.serviceName %></p>
-                    <p><strong>Fee:</strong> $<%= (savedRecord.feeCents / 100).toFixed(2) %></p>
+                    <p><strong>Fee:</strong> $<%= savedRecord.fee %></p>
                 </div>
             <% } %>
             <section class="record-service-section">
@@ -65,7 +65,7 @@
                     <p><strong>Member:</strong> <%= member.name %></p>
                     <p><strong>Service:</strong> <%= service.name %></p>
                     <p><strong>Date:</strong> <%= serviceDate %></p>
-                    <p><strong>Fee:</strong> $<%= (service.feeCents / 100).toFixed(2) %></p>
+                    <p><strong>Fee:</strong> $<%= service.fee %></p>
 
                     <form method="POST" action="/provider/services/confirm">
                         <input type="hidden" name="providerId" value="<%= providerId %>">

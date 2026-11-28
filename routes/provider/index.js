@@ -1,12 +1,5 @@
 import { Router } from "express";
-
-// Temporary demo data used for frontend development and testing
-// TODO: Replace demo data with database operations
-import { demoMembers } from "../../data/demo-members.js";
-import { demoServices } from "../../data/demo-services.js";
-import { demoProviders } from "../../data/demo-providers.js";
-import { demoServiceRecords } from "../../data/demo-service-records.js";
-
+import { pool } from "../../utils/db-connection.js";
 
 const router = Router();
 
@@ -21,151 +14,287 @@ router.get("/validate", (req, res) => {
 });
 
 // Process member validation
-// TODO: Retrieve member information and membership status from the database
-router.post("/validate", (req, res) => {
-    const memberNumber = req.body.memberNumber;
-    const member = demoMembers.find((currentMember) => currentMember.id === memberNumber);
+router.post("/validate", async (req, res, next) => {
+    const memberNumber = (req.body.memberNumber || "").trim();
 
-    let validationStatus = "Not Found";
+    try {
+        const result = await pool.query({
+            text: `SELECT member_code AS id, 
+                   member_name AS name, 
+                   address, 
+                   city, 
+                   state, 
+                   zipcode, 
+                   status 
+                   FROM members 
+                   WHERE member_code = $1 AND is_deleted = FALSE`,
+            values: [memberNumber]
+        });
 
-    if (member) {
-        validationStatus = member.status;
+        const member = result.rows[0] || null;
+        const validationStatus = member ? member.status : "Not Found";
+
+        return res.render("provider/validate", { validationStatus, member });
+    } catch (err) {
+        next(err);
     }
-
-    res.render("provider/validate", { validationStatus, member });
 });
 
 // Display the Record Services page
-// TODO: Use the logged-in provider instead of the demo provider list
-router.get("/services", (req, res) => {
-    res.render("provider/services", {
-        providers: demoProviders
-    });
+router.get("/services", async (req, res, next) => {
+    try {
+        const result = await pool.query({
+            text: `SELECT provider_code AS id, 
+                   provider_name AS name 
+                   FROM providers 
+                   WHERE is_deleted = FALSE 
+                   ORDER BY provider_name ASC`
+        });
+
+        return res.render("provider/services", {
+            providers: result.rows
+        });
+    } catch (err) {
+        next(err);
+    }
 });
 
 // Process Record Services form submission
-// TODO: Retrieve member, provider, and service information from the database
-// TODO: Validate the submitted service date
-router.post("/services", (req, res) => {
-    const { providerId, memberNumber, serviceDate, serviceCode, comments } = req.body;
+router.post("/services", async (req, res, next) => {
+    const providerId = (req.body.providerId || "").trim();
+    const memberNumber = (req.body.memberNumber || "").trim();
+    const serviceCode = (req.body.serviceCode || "").trim();
+    const serviceDate = (req.body.serviceDate || "").trim();
+    const comments = (req.body.comments || "").trim();
 
-    const member = demoMembers.find((currentMember) => currentMember.id === memberNumber);
+    try {
+        const [providersRes, providerRes, memberRes, serviceRes] = await Promise.all([
+            pool.query({
+                text: `SELECT provider_code AS id,
+                       provider_name AS name
+                       FROM providers
+                       WHERE is_deleted = FALSE
+                       ORDER BY provider_name ASC`
+            }),
+            pool.query({
+                text: `SELECT provider_code AS id,
+                       provider_name AS name
+                       FROM providers
+                       WHERE provider_code = $1 AND is_deleted = FALSE`,
+                values: [providerId]
+            }),
+            pool.query({
+                text: `SELECT member_code AS id,
+                       member_name AS name,
+                       status
+                       FROM members
+                       WHERE member_code = $1 AND is_deleted = FALSE`,
+                values: [memberNumber]
+            }),
+            pool.query({
+                text: `SELECT service_code AS code,
+                       service_name AS name,
+                       fee
+                       FROM services
+                       WHERE service_code = $1`,
+                values: [serviceCode]
+            })
+        ]);
 
-    const service = demoServices.find((currentService) => currentService.code === serviceCode);
+        const providers = providersRes.rows;
+        const provider = providerRes.rows[0] || null;
+        const member = memberRes.rows[0] || null;
+        const service = serviceRes.rows[0] || null;
 
-    const provider = demoProviders.find((currentProvider) => currentProvider.id === providerId);
+        let errorMessage = null;
 
-    let errorMessage = null;
+        if (!provider) {
+            errorMessage = "Invalid provider.";
+        } else if (!member) {
+            errorMessage = "Member not found.";
+        } else if (member.status !== "VALID") {
+            errorMessage = `Member is ${member.status.toLowerCase()}.`;
+        } else if (!service) {
+            errorMessage = "Invalid service code.";
+        } else if (!serviceDate) {
+            errorMessage = "Service date is required.";
+        } else if (comments.length > 100) {
+            errorMessage = "Comments must be 100 characters or less.";
+        }
 
-    if (!provider) {
-        errorMessage = "Invalid provider.";
-    } else if (!member) {
-        errorMessage = "Member not found.";
-    } else if (member.status !== "Active") {
-        errorMessage = "Member is not active.";
-    } else if (!service) {
-        errorMessage = "Invalid service code.";
-    }
+        if (errorMessage) {
+            return res.status(400).render("provider/services", {
+                errorMessage,
+                providers
+            });
+        }
 
-    if (errorMessage) {
         return res.render("provider/services", {
-            errorMessage,
-            providers: demoProviders
+            errorMessage: null,
+            providers,
+            provider,
+            providerId,
+            member,
+            service,
+            serviceDate,
+            comments
         });
+    } catch (err) {
+        next(err);
     }
-
-    res.render("provider/services", {
-        errorMessage: null,
-        providers: demoProviders,
-        provider,
-        providerId,
-        member,
-        service,
-        serviceDate,
-        comments
-    });
 });
 
 // Save a confirmed healthcare service
-// TODO: Validate the submitted information using the database
-router.post("/services/confirm", (req, res) => {
-    const { providerId, memberNumber, serviceDate, serviceCode, comments } = req.body;
+router.post("/services/confirm", async (req, res, next) => {
+    const providerId = (req.body.providerId || "").trim();
+    const memberNumber = (req.body.memberNumber || "").trim();
+    const serviceCode = (req.body.serviceCode || "").trim();
+    const serviceDate = (req.body.serviceDate || "").trim();
+    const comments = (req.body.comments || "").trim();
 
-    const provider = demoProviders.find(
-        (currentProvider) => currentProvider.id === providerId
-    );
+    try {
+        const [providersRes, providerRes, memberRes, serviceRes] = await Promise.all([
+            pool.query({
+                text: `SELECT provider_code AS id,
+                       provider_name AS name
+                       FROM providers
+                       WHERE is_deleted = FALSE
+                       ORDER BY provider_name ASC`
+            }),
+            pool.query({
+                text: `SELECT provider_code AS id,
+                       provider_name AS name
+                       FROM providers
+                       WHERE provider_code = $1 AND is_deleted = FALSE`,
+                values: [providerId]
+            }),
+            pool.query({
+                text: `SELECT member_code AS id,
+                       member_name AS name,
+                       status
+                       FROM members
+                       WHERE member_code = $1 AND is_deleted = FALSE`,
+                values: [memberNumber]
+            }),
+            pool.query({
+                text: `SELECT service_code AS code,
+                       service_name AS name,
+                       fee
+                       FROM services
+                       WHERE service_code = $1`,
+                values: [serviceCode]
+            })
+        ]);
 
-    const member = demoMembers.find(
-        (currentMember) => currentMember.id === memberNumber
-    );
+        const providers = providersRes.rows;
+        const provider = providerRes.rows[0] || null;
+        const member = memberRes.rows[0] || null;
+        const service = serviceRes.rows[0] || null;
 
-    const service = demoServices.find(
-        (currentService) => currentService.code === serviceCode
-    );
+        let errorMessage = null;
 
-    if (!provider || !member || member.status !== "Active" || !service) {
-        return res.status(400).render("provider/services", {
-            providers: demoProviders,
-            errorMessage: "Unable to record service. Please verify the information."
+        if (!provider) {
+            errorMessage = "Invalid provider.";
+        } else if (!member) {
+            errorMessage = "Member not found.";
+        } else if (member.status !== "VALID") {
+            errorMessage = `Member is ${member.status.toLowerCase()}.`;
+        } else if (!service) {
+            errorMessage = "Invalid service code.";
+        } else if (!serviceDate) {
+            errorMessage = "Service date is required.";
+        } else if (comments.length > 100) {
+            errorMessage = "Comments must be 100 characters or less.";
+        }
+
+        if (errorMessage) {
+            return res.status(400).render("provider/services", {
+                errorMessage,
+                providers
+            });
+        }
+
+        const insertRes = await pool.query({
+            text: `INSERT INTO service_records (provider_code, member_code, service_code, date_of_service, comments, fee_paid)
+                   VALUES ($1, $2, $3, $4, $5, $6)
+                   RETURNING *`,
+            values: [provider.id, member.id, service.code, serviceDate, comments || "", service.fee]
         });
-    }
 
-    const newRecord = {
-        id: `record-${Date.now()}`,
-        memberId: member.id,
-        providerId: provider.id,
-        providerName: provider.name,
-        memberName: member.name,
-        serviceCode: service.code,
-        serviceName: service.name,
-        serviceDate,
-        receivedAt: new Date().toISOString(),
-        feeCents: service.feeCents,
-        comments: comments || ""
-    };
+        const dbrow = insertRes.rows[0];
+        const savedRecord = {
+            id: dbrow.record_id ?? dbrow.id,
+            memberId: member.id,
+            providerId: provider.id,
+            providerName: provider.name,
+            memberName: member.name,
+            serviceCode: service.code,
+            serviceName: service.name,
+            serviceDate,
+            receivedAt: dbrow.date_received || new Date().toISOString(),
+            fee: dbrow.fee_paid ?? service.fee,
+            comments: comments || ""
+        };
 
-    // TODO: Insert the service record into the database instead of the demo array
-    demoServiceRecords.push(newRecord);
-
-    res.render("provider/services", {
-        providers: demoProviders,
-        successMessage: "Service recorded successfully.",
-        savedRecord: newRecord
-    });
+        return res.render("provider/services", {
+            providers,
+            successMessage: "Service recorded successfully.",
+            savedRecord
+        });
+    } catch (err) {
+        next(err);
+    }  
 });
 
 // Display and search the Provider Directory
-// TODO: Retrieve available services from the database
-router.get("/directory", (req, res) => {
-    const search = (req.query.search || "").trim().toLowerCase();
+router.get("/directory", async (req, res, next) => {
+    const search = (req.query.search || "").trim();
 
-    const services = demoServices.filter((service) =>
-        service.name.toLowerCase().includes(search) ||
-        service.code.includes(search)
-    ).sort((firstService, secondService) =>
-        firstService.name.localeCompare(secondService.name)
-    );
-
-    res.render("provider/directory", { services, search });
+    try {
+        const result = await pool.query({
+            text: `SELECT service_code AS code,
+                   service_name AS name,
+                   fee
+                   FROM services
+                   WHERE service_name ILIKE $1 OR service_code ILIKE $1
+                   ORDER BY service_name ASC`,
+            values: [`%${search}%`]
+        });
+        
+        return res.render("provider/directory", { 
+            services: result.rows, 
+            search 
+        });
+    } catch (err) {
+        next(err);
+    }    
 });
 
 // Download the Provider Directory
-// TODO: Retrieve available services from the database
-router.get("/directory/download", (req, res) => {
-    const services = [...demoServices].sort((firstService, secondService) =>
-        firstService.name.localeCompare(secondService.name)
-    );
+router.get("/directory/download", async (req, res, next) => {
+    try {
+        const result = await pool.query({
+            text: `SELECT service_code AS code,
+                   service_name AS name,
+                   fee
+                   FROM services
+                   ORDER BY service_name ASC`
+        });
 
-    const rows = services.map((service) =>
-        `"${service.name.replace(/"/g, '""')}",${service.code},${(service.feeCents / 100).toFixed(2)}`
-    );
+        const rows = result.rows.map(
+            (service) =>
+                `"${service.name.replace(/"/g, '""')}",${service.code},${service.fee}`
+        );
 
-    const csv = ["Service Name,Service Code,Fee", ...rows].join("\n");
+        const csv = ["Service Name,Service Code,Fee", ...rows].join("\n");
 
-    res.setHeader("Content-Type", "text/csv");
-    res.setHeader("Content-Disposition", 'attachment; filename="provider-directory.csv"');
+        res.setHeader("Content-Type", "text/csv");
+        res.setHeader("Content-Disposition", 'attachment; filename="provider-directory.csv"');
 
-    res.send(csv);
+        return res.send(csv);
+    } catch (err) {
+        next(err);
+    }
 });
 
 export default router;

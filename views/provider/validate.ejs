@@ -26,9 +26,9 @@
                         <p><strong>Member Number:</strong> <%= member.id %></p>
                         <p><strong>Status:</strong> <%= member.status %></p>
 
-                        <% if (validationStatus === "Active") { %>
+                        <% if (validationStatus === "VALID") { %>
                             <p>Member is eligible to receive services.</p>
-                        <% } else if (validationStatus === "Suspended") { %>
+                        <% } else if (validationStatus === "SUSPENDED") { %>
                             <p>Member is suspended and not eligible to receive services.</p>
                         <% } %>
                     </div>
