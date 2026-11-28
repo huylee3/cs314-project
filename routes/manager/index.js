@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { fileURLToPath } from "node:url";
+import { pool } from "../../utils/db-connection.js";
 import membersRouter from "./members.js";
 import providersRouter from "./providers.js";
 import servicesRouter from "./services.js";
@@ -8,28 +8,82 @@ import eftRouter from "./eft.js";
 
 const router = Router();
 
+function requireManagerAuth(req, res, next) {
+  if (req.session && req.session.user && req.session.user.role === "MANAGER") {
+    return next()
+  }
+  return res.redirect("/manager/login");
+}
+
+// manager login
 router.get("/login", (req, res) => {
-  res.sendFile(
-    fileURLToPath(new URL("../../pages/manager/login.html", import.meta.url))
-  );
+  if (req.session && req.session.user && req.session.user.role === "MANAGER") {
+    return res.redirect("/manager");
+  }
+  res.render("manager/login", { errorMessage: null, username: "" });
 });
 
-router.post("/login", (req, res) => {
-  // Backend: read username/password, verify credentials and Manager role,
-  // then create a session and redirect to /manager.
-  // Show login errors if verification fails. Replace this placeholder response.
-  res.status(501).send("Login is not connected yet.");
-});
+router.post("/login", async (req, res, next) => {
+  const username = (req.body.username || "").trim();
+  const password = req.body.password || "";
+
+  if (!username || !password) {
+    return res.status(400).render("manager/login", {
+      errorMessage: "Username and password are required.",
+      username
+    });
+  }
+
+  try {
+    const result = await pool.query({
+      text: `SELECT user_id AS id,
+             username,
+             password,
+             role
+             FROM users
+             WHERE username = $1 AND is_deleted = FALSE`,
+        values: [username]
+    });
+
+    const user = result.rows[0] || null;
+
+    if (!user || user.password !== password) {
+      return res.status(401).render("manager/login", {
+        errorMessage: "Invalid username or password.",
+        username
+      });
+    }
+
+    if (user.role !== "MANAGER") {
+      return res.status(403).render("manager/login", {
+        errorMessage: "Access denied. Manager priviledges required.",
+        username
+      });
+    }
+
+    if (req.session) {
+      req.session.user = {
+        id: user.id,
+        username: user.username,
+        role: user.role
+      };
+    }
+
+    return res.redirect("/manager");
+  } catch (err) {
+    next(err);
+  }
+ });
 
 // Backend: protect the dashboard and feature routes with Manager access checks.
 router.get("/", (req, res) => {
   res.render("manager/dashboard");
 });
 
-router.use("/members", membersRouter);
-router.use("/providers", providersRouter);
-router.use("/services", servicesRouter);
-router.use("/reports", reportsRouter);
-router.use("/eft", eftRouter);
+router.use("/members", requireManagerAuth, membersRouter);
+router.use("/providers", requireManagerAuth, providersRouter);
+router.use("/services", requireManagerAuth, servicesRouter);
+router.use("/reports", requireManagerAuth, reportsRouter);
+router.use("/eft", requireManagerAuth, eftRouter);
 
 export default router;

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Page settings and stylesheet -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Login</title>
+    <link rel="stylesheet" href="/style/home_page.css">
+</head>
+<body>
+    <main>
+        <h1>Manager Login</h1>
+        <p>Enter your username and password to continue.</p>
+
+        <% if (typeof errorMessage !== "undefined" && errorMessage) { %>
+            <p class="error-message" role="alert"><%= errorMessage %></p>
+        <% } %>
+
+        <form action="/manager/login" method="POST">
+            <div class="login-fields">
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    aria-label="Username"
+                    autocomplete="username"
+                    placeholder="Enter username"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    aria-label="Password"
+                    autocomplete="current-password"
+                    placeholder="Enter password"
+                    required
+                >
+            </div>
+
+            <div class="login-action">
+                <button type="submit" id="login-btn">Login</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>
