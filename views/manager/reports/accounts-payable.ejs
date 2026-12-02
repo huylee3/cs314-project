@@ -18,16 +18,36 @@
 
       <header class="page-heading">
         <h2>Accounts payable report</h2>
-        <p>Review weekly provider and member fees.</p>
+        <p>Review provider and member fees for the selected period.</p>
       </header>
 
+      <% if (dateError) { %>
+        <p class="form-message" role="alert"><%= dateError %></p>
+      <% } %>
+
+      <form class="member-form" action="/manager/reports/accounts-payable" method="GET">
+        <div class="form-field">
+          <label for="report-start">Start date</label>
+          <input type="date" id="report-start" name="start" value="<%= period.startIso %>" required>
+        </div>
+        <div class="form-field">
+          <label for="report-end">End date</label>
+          <input type="date" id="report-end" name="end" value="<%= period.endIso %>" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit">View report</button>
+          <a href="/manager/reports/accounts-payable">This week</a>
+        </div>
+      </form>
+
+      <% if (!dateError) { %>
       <p class="form-message">
         Reporting period: <%= report.periodLabel %>.
         Includes providers and members with consultations during this period.
       </p>
 
       <div class="form-actions">
-        <a href="/manager/reports/accounts-payable/download">
+        <a href="/manager/reports/accounts-payable/download?start=<%= period.startIso %>&amp;end=<%= period.endIso %>">
           Download PDF
         </a>
       </div>
@@ -153,6 +173,7 @@
           </div>
         </dl>
       </section>
+      <% } %>
     </main>
   </div>
 </body>

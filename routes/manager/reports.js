@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { pool } from "../../utils/db-connection.js";
 import {
+  reportFilename,
   formatDisplayDate,
   formatDisplayDateTime,
   getReportingPeriod,
@@ -8,15 +9,43 @@ import {
   buildProviderReportPdf,
   buildAccountsPayablePdf
 } from "../../utils/member-report.js";
-import dayjs from "dayjs"
 
 const router = Router();
 
-// Backend handoff: supply the variables below before these routes can run.
-// Check Manager access. Downloads should match the displayed reporting period.
+// Validate the same range for both HTML reports and PDF downloads.
+router.use(async (req, res, next) => {
+  res.locals.dateError = "";
+  try {
+    res.locals.period = getReportingPeriod(new Date(), req.query);
+  } catch (error) {
+    if (!(error instanceof RangeError)) return next(error);
+    const page = req.path.split("/")[1];
+    if (!["member", "provider", "accounts-payable"].includes(page)) return next();
+    const selectedCode = typeof req.query.code === "string" ? req.query.code : "";
+    const locals = {
+      dateError: error.message,
+      period: {
+        startIso: typeof req.query.start === "string" ? req.query.start : "",
+        endIso: typeof req.query.end === "string" ? req.query.end : ""
+      },
+      selectedCode, message: "", periodLabel: "",
+      members: [], providers: [], member: null, services: [], report: null
+    };
+    // Keep the selector available so managers can correct and resubmit the form.
+    if (page === "member") {
+      const result = await pool.query({ text: "SELECT member_code, member_name FROM members WHERE is_deleted = FALSE ORDER BY member_name" });
+      locals.members = result.rows;
+    } else if (page === "provider") {
+      const result = await pool.query({ text: "SELECT provider_code, provider_name FROM providers WHERE is_deleted = FALSE ORDER BY provider_name" });
+      locals.providers = result.rows;
+    }
+    return res.status(400).render(`manager/reports/${page}`, locals);
+  }
+  next();
+});
 
-async function loadMemberReport(memberCode) {
-  const { periodLabel, periodEnd, startIso, endIso } = getReportingPeriod();
+async function loadMemberReport(memberCode, period) {
+  const { periodLabel, periodEnd, startIso, endIso } = period;
 
   const membersResult = await pool.query({
     text: `SELECT member_code, member_name FROM members WHERE is_deleted = FALSE ORDER BY member_name`
@@ -96,7 +125,7 @@ router.get("/member", async (req, res) => {
     member,
     services,
     periodLabel
-  } = await loadMemberReport(selectedCode);
+  } = await loadMemberReport(selectedCode, res.locals.period);
 
   res.status(selectedCode && !member ? 404 : 200).render(
     "manager/reports/member",
@@ -115,17 +144,17 @@ router.get("/member/download", async (req, res) => {
   // Backend: find member using req.query.code; use null if not found.
   const selectedCode = req.query.code ?? "";
   const { member, services, periodLabel, periodEnd } =
-    await loadMemberReport(selectedCode);
+    await loadMemberReport(selectedCode, res.locals.period);
 
   if (!member) return res.status(404).send("Member not found.");
 
   // Backend: prepare PDF with the same member details, period, and services
   // as the page. Sort services by date ascending.
-  // Provide periodEnd as YYYY-MM-DD for the filename.
+  // Include the member name and generation date in the filename.
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename="${member.member_name}-${dayjs().format("YYYY-MM-DD")}.pdf"`
+    `attachment; filename="${reportFilename("member", member.member_name)}"`
   );
   res.setHeader("Cache-Control", "no-store");
 
@@ -133,8 +162,8 @@ router.get("/member/download", async (req, res) => {
   doc.pipe(res);
 });
 
-async function loadProviderReport(providerCode) {
-  const { periodEnd, periodLabel, startIso, endIso } = getReportingPeriod();
+async function loadProviderReport(providerCode, period) {
+  const { periodEnd, periodLabel, startIso, endIso } = period;
 
   const providersResult = await pool.query({
     text: `SELECT provider_code, provider_name FROM providers WHERE is_deleted = FALSE ORDER BY provider_name`
@@ -213,7 +242,7 @@ router.get("/provider", async (req, res) => {
   // periodLabel, totalConsultations, totalFee.
   // Display service dates as MM-DD-YYYY; calculate totals for the same period.
   const selectedCode = req.query.code ?? "";
-  const { providers, report } = await loadProviderReport(selectedCode);
+  const { providers, report } = await loadProviderReport(selectedCode, res.locals.period);
 
   res.status(selectedCode && !report ? 404 : 200).render(
     "manager/reports/provider",
@@ -229,16 +258,16 @@ router.get("/provider", async (req, res) => {
 router.get("/provider/download", async (req, res) => {
   // Backend: load report using req.query.code; use null if not found.
   const selectedCode = req.query.code ?? "";
-  const { report } = await loadProviderReport(selectedCode);
+  const { report } = await loadProviderReport(selectedCode, res.locals.period);
 
   if (!report) return res.status(404).send("Provider not found.");
 
   // Backend: prepare PDF with all fields and totals from the page.
-  // Include report.provider.provider_code and report.periodEnd (YYYY-MM-DD).
+  // Include the provider name and generation date and time in the filename.
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename="provider-report-${report.provider.provider_code}-${report.periodEnd}.pdf"`
+    `attachment; filename="${reportFilename("provider", report.provider.provider_name)}"`
   );
   res.setHeader("Cache-Control", "no-store");
 
@@ -246,8 +275,8 @@ router.get("/provider/download", async (req, res) => {
   doc.pipe(res);
 });
 
-async function loadAccountsPayableReport() {
-  const { periodLabel, periodEnd, startIso, endIso } = getReportingPeriod();
+async function loadAccountsPayableReport(period) {
+  const { periodLabel, periodEnd, startIso, endIso } = period;
 
   const providersResult = await pool.query({
     text: `SELECT p.provider_code, p.provider_name,
@@ -316,14 +345,14 @@ router.get("/accounts-payable", async (req, res) => {
   // (use [] if empty). Each provider/member needs id, name, consultations,
   // totalFeeCents. Also provide totalProviders, totalMembers,
   // totalConsultations, totalFeeCents for the same reporting period.
-  const report = await loadAccountsPayableReport();
+  const report = await loadAccountsPayableReport(res.locals.period);
   res.render("manager/reports/accounts-payable", { report });
 });
 
 router.get("/accounts-payable/download", async (req, res) => {
   // Backend: prepare PDF with provider and member rows plus overall totals
   // matching the displayed report. periodEnd is YYYY-MM-DD for the filename.
-  const report = await loadAccountsPayableReport();
+  const report = await loadAccountsPayableReport(res.locals.period);
 
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(

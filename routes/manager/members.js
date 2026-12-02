@@ -3,6 +3,7 @@ import { pool } from "../../utils/db-connection.js";
 import {
   validate,
   memberSchema,
+  memberUpdateSchema,
   confirmDeleteSchema
 } from "../../utils/validations.js";
 
@@ -122,7 +123,8 @@ router.post("/:code/edit", async (req, res) => {
     street: req.body.street,
     city: req.body.city,
     state: req.body.state,
-    zip: req.body.zip
+    zip: req.body.zip,
+    status: req.body.status
   };
 
   let sqlQuery = {
@@ -152,7 +154,7 @@ router.post("/:code/edit", async (req, res) => {
     });
   }
 
-  const parsed = validate(memberSchema, values);
+  const parsed = validate(memberUpdateSchema, values);
 
   if (!parsed.success) {
     return res.status(400).render("manager/members/edit", {
@@ -164,17 +166,18 @@ router.post("/:code/edit", async (req, res) => {
         address: values.street,
         city: values.city,
         state: values.state,
-        zipcode: values.zip
+        zipcode: values.zip,
+        status: values.status
       },
       message: parsed.error
     });
   }
 
-  const { name, street, city, state, zip } = parsed.data;
+  const { name, street, city, state, zip, status } = parsed.data;
 
   sqlQuery = {
-    text: `UPDATE members SET member_name = $1, address = $2, city = $3, state = $4, zipcode = $5 WHERE member_code = $6 AND is_deleted = FALSE`,
-    values: [name, street, city, state, zip, code]
+    text: `UPDATE members SET member_name = $1, address = $2, city = $3, state = $4, zipcode = $5, status = $6 WHERE member_code = $7 AND is_deleted = FALSE`,
+    values: [name, street, city, state, zip, status, code]
   };
 
   result = await pool.query(sqlQuery);
@@ -189,7 +192,8 @@ router.post("/:code/edit", async (req, res) => {
         address: street,
         city,
         state,
-        zipcode: zip
+        zipcode: zip,
+        status
       },
       message: "Error occured during updating. Please retry"
     });
@@ -204,7 +208,8 @@ router.post("/:code/edit", async (req, res) => {
       address: street,
       city,
       state,
-      zipcode: zip
+      zipcode: zip,
+      status
     },
     message: "Member updated successfully."
   });

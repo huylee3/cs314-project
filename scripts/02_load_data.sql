@@ -225,16 +225,16 @@ VALUES
 ('brandonsneed023', 'manager', 'MANAGER'),
 ('moon-prj', 'manager', 'MANAGER'),
 ('Nathan0722', 'manager', 'MANAGER'),
-('Sweet Recovery Center', 'provider', 'PROVIDER'), 
-('Cocoa Care Clinic', 'provider', 'PROVIDER'), 
-('Truffle Medical Group', 'provider', 'PROVIDER'), 
-('Golden Chocolate Health', 'provider', 'PROVIDER'), 
-('Pacific Wellness Group', 'provider', 'PROVIDER'), 
-('Rocky Mountain Recovery', 'provider', 'PROVIDER'), 
-('Mile High Health Services', 'provider', 'PROVIDER'), 
-('Midwest Cocoa Clinic', 'provider', 'PROVIDER'), 
-('Lakefront Wellness Center', 'provider', 'PROVIDER'), 
-('Chocolate Health Partners', 'provider', 'PROVIDER');
+('Sweet Recovery Center', 'password', 'PROVIDER'),
+('Cocoa Care Clinic', 'password', 'PROVIDER'),
+('Truffle Medical Group', 'password', 'PROVIDER'),
+('Golden Chocolate Health', 'password', 'PROVIDER'),
+('Pacific Wellness Group', 'password', 'PROVIDER'),
+('Rocky Mountain Recovery', 'password', 'PROVIDER'),
+('Mile High Health Services', 'password', 'PROVIDER'),
+('Midwest Cocoa Clinic', 'password', 'PROVIDER'),
+('Lakefront Wellness Center', 'password', 'PROVIDER'),
+('Chocolate Health Partners', 'password', 'PROVIDER');
 
 COMMIT;
 

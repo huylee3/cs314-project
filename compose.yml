@@ -13,6 +13,7 @@ services:
       - pg_data:/var/lib/postgresql/data
       - ./scripts/01_setup_tables.sql:/docker-entrypoint-initdb.d/01_setup_tables.sql
       - ./scripts/02_load_data.sql:/docker-entrypoint-initdb.d/02_load_data.sql
+      - ./scripts/03_weekly_reports.sql:/docker-entrypoint-initdb.d/03_weekly_reports.sql
 
   pgadmin:
     image: dpage/pgadmin4:latest

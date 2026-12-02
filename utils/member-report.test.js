@@ -12,10 +12,9 @@ describe("formatDisplayDate", () => {
 });
 
 describe("formatDisplayDateTime", () => {
-  // Documents current dayjs format string: HH:MM:ss uses months for MM, not minutes.
-  it("formats using MM-DD-YYYY HH:MM:ss", () => {
+  it("formats using MM-DD-YYYY HH:mm:ss", () => {
     expect(formatDisplayDateTime("2026-11-25T14:30:45")).toBe(
-      "11-25-2026 14:11:45"
+      "11-25-2026 14:30:45"
     );
   });
 });

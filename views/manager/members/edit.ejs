@@ -123,6 +123,15 @@
               </div>
             </div>
 
+            <div class="form-field">
+              <label for="membership-status">Membership status</label>
+              <select id="membership-status" name="status" required>
+                <option value="">Select a status</option>
+                <option value="VALID" <%= values.status === "VALID" ? "selected" : "" %>>Valid</option>
+                <option value="SUSPENDED" <%= values.status === "SUSPENDED" ? "selected" : "" %>>Suspended</option>
+              </select>
+            </div>
+
             <div class="form-actions">
               <button type="submit">Save changes</button>
               <a href="/manager">Cancel</a>

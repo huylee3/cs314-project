@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import managerRouter from "./routes/manager/index.js";
 import providerRouter from "./routes/provider/index.js";
 
+import { startWeeklyScheduler } from "./services/weekly-reports.js";
+
 const app = express();
 const port = 3000;
 
@@ -41,6 +43,8 @@ app.use("/manager", managerRouter);
 
 // All Provider routes start with /provider.
 app.use("/provider", providerRouter);
+
+startWeeklyScheduler();
 
 app.listen(port, () => {
   console.log(`App: http://localhost:${port}`);

@@ -7,7 +7,16 @@ function formatDisplayDate(date) {
 
 function formatDisplayDateTime(date) {
   
-  return dayjs(date).format("MM-DD-YYYY HH:MM:ss");
+  return dayjs(date).format("MM-DD-YYYY HH:mm:ss");
+}
+
+// Include the recipient and generation date in individual report filenames.
+function reportFilename(type, name, generatedAt = new Date()) {
+  const safeName = String(name).replace(/[^a-zA-Z0-9_-]/g, "_");
+  const timestamp = dayjs(generatedAt).format(
+    type === "provider" ? "YYYY-MM-DD_HH-mm-ss" : "YYYY-MM-DD"
+  );
+  return `${type}-report-${safeName}-${timestamp}.pdf`;
 }
 
 function truncate(value, maxLength) {
@@ -21,7 +30,28 @@ function formatFee(amount) {
   });
 }
 
-function getReportingPeriod(reference = new Date()) {
+function getReportingPeriod(reference = new Date(), { start, end } = {}) {
+  if (start !== undefined || end !== undefined) {
+    const validDate = (value) => typeof value === "string"
+      && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)
+      && value.slice(0, 4) !== "0000"
+      && dayjs(value).isValid()
+      && dayjs(value).format("YYYY-MM-DD") === value;
+
+    if (!validDate(start) || !validDate(end)) {
+      throw new RangeError("Enter both a valid start date and end date (YYYY-MM-DD).");
+    }
+    if (start > end) {
+      throw new RangeError("Start date must be on or before end date.");
+    }
+    return {
+      startIso: start,
+      endIso: end,
+      periodLabel: `${formatDisplayDate(start)} to ${formatDisplayDate(end)}`,
+      periodEnd: end
+    };
+  }
+
   const startPeriod = dayjs(reference).startOf('week');
   const endPeriod = dayjs(reference).endOf('week');
 
@@ -113,13 +143,13 @@ function buildProviderReportPdf(report) {
   }
 
   doc.moveDown(0.5);
-  doc.fontSize(14).text("Weekly totals");
+  doc.fontSize(14).text("Period totals");
   doc.moveDown(0.5);
   doc.fontSize(11);
   doc.text(
-    `Total number of consultations with members: ${String(totalConsultations).padStart(3, "0").slice(-3)}`
+    `Total number of consultations with members: ${String(totalConsultations)}`
   );
-  doc.text(`Total fee for the week: ${formatFee(totalFee)}`);
+  doc.text(`Total fee for the period: ${formatFee(totalFee)}`);
 
   doc.end();
   return doc;
@@ -154,7 +184,7 @@ function buildAccountsPayablePdf(report) {
       doc.text(`Provider name: ${truncate(provider.name, 25)}`);
       doc.text(`Consultations: ${provider.consultations}`);
       doc.text(
-        `Total fee for the week: ${formatFee(provider.totalFeeCents / 100)}`
+        `Total fee for the period: ${formatFee(provider.totalFeeCents / 100)}`
       );
       doc.moveDown(0.5);
     }
@@ -173,7 +203,7 @@ function buildAccountsPayablePdf(report) {
       doc.text(`Member name: ${truncate(member.name, 25)}`);
       doc.text(`Consultations: ${member.consultations}`);
       doc.text(
-        `Total fee for the week: ${formatFee(member.totalFeeCents / 100)}`
+        `Total fee for the period: ${formatFee(member.totalFeeCents / 100)}`
       );
       doc.moveDown(0.5);
     }
@@ -193,6 +223,7 @@ function buildAccountsPayablePdf(report) {
 }
 
 export {
+  reportFilename,
   formatDisplayDate,
   formatDisplayDateTime,
   getReportingPeriod,

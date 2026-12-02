@@ -1,16 +1,33 @@
-# ChocAn Frontend
+# ChocAn Simulator
 
-## Run it
+Providers validate members and record services; managers maintain records and generate reports, EFT files, and automatic weekly batches.
+Start Docker Desktop, use Node.js 22+, and create a local `.env` with these settings before running the commands below.
+
+```dotenv
+PGUSER=admin
+PGPASSWORD=admin
+PGHOST=localhost
+PGPORT=5432
+PGDATABASE=app_db
+SESSION_SECRET=replace-with-your-own-local-secret
+REPORT_TIMEZONE=America/Los_Angeles
+```
 
 ```bash
 npm install
+docker compose up -d db
 npm start
 ```
 
-Then open http://localhost:3000.
+**App:** http://localhost:3000
 
-## What’s left
+| Demo role | Username | Password |
+| --- | --- | --- |
+| Manager | `huylee3` | `manager` |
+| Provider | `Sweet Recovery Center` | `password` |
 
-The routes have the rendering part ready, with comments showing what data each page needs. The backend team will handle authentication, checking inputs, and connecting the database. Pages that need that data won’t work until it’s connected.
+**Tests:** `npm test`
 
-We still need to finish Weekly Reports.
+**Weekly schedule:** Friday 00:00, America/Los_Angeles; previous Friday–Thursday; app and database running
+
+**Scheduler code:** `services/weekly-reports.js`

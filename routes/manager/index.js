@@ -6,6 +6,8 @@ import servicesRouter from "./services.js";
 import reportsRouter from "./reports.js";
 import eftRouter from "./eft.js";
 
+import weeklyReportsRouter from "./weekly-reports.js";
+
 const router = Router();
 
 function requireManagerAuth(req, res, next) {
@@ -76,7 +78,7 @@ router.post("/login", async (req, res, next) => {
  });
 
 // Backend: protect the dashboard and feature routes with Manager access checks.
-router.get("/", (req, res) => {
+router.get("/", requireManagerAuth, (req, res) => {
   res.render("manager/dashboard");
 });
 
@@ -85,5 +87,6 @@ router.use("/providers", requireManagerAuth, providersRouter);
 router.use("/services", requireManagerAuth, servicesRouter);
 router.use("/reports", requireManagerAuth, reportsRouter);
 router.use("/eft", requireManagerAuth, eftRouter);
+router.use("/weekly-reports", requireManagerAuth, weeklyReportsRouter);
 
 export default router;

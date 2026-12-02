@@ -18,17 +18,23 @@
 
       <header class="page-heading">
         <h2>Provider report</h2>
-        <p>Review provider activity and weekly fees.</p>
+        <p>Review provider activity and fees for the selected period.</p>
       </header>
+
+      <% if (dateError) { %>
+        <p class="form-message" role="alert"><%= dateError %></p>
+      <% } %>
 
       <form
         class="member-form"
         action="/manager/reports/provider"
         method="GET"
       >
+        <% if (!dateError) { %>
         <p class="form-note">
-          Reporting period: <%= report ? report.periodLabel : "All recorded services" %>.
+          Reporting period: <%= period.periodLabel %>.
         </p>
+        <% } %>
 
         <div class="form-field">
           <label for="provider-code">Provider</label>
@@ -47,8 +53,18 @@
           </select>
         </div>
 
+        <div class="form-field">
+          <label for="report-start">Start date</label>
+          <input type="date" id="report-start" name="start" value="<%= period.startIso %>" required>
+        </div>
+        <div class="form-field">
+          <label for="report-end">End date</label>
+          <input type="date" id="report-end" name="end" value="<%= period.endIso %>" required>
+        </div>
+
         <div class="form-actions">
           <button type="submit">View report</button>
+          <a href="/manager/reports/provider?code=<%= encodeURIComponent(selectedCode) %>">This week</a>
         </div>
       </form>
 
@@ -59,7 +75,7 @@
       <% if (report) { %>
         <div class="form-actions">
           <a
-            href="/manager/reports/provider/download?code=<%= encodeURIComponent(report.provider.provider_code) %>"
+            href="/manager/reports/provider/download?code=<%= encodeURIComponent(report.provider.provider_code) %>&amp;start=<%= period.startIso %>&amp;end=<%= period.endIso %>"
           >
             Download PDF
           </a>
@@ -151,7 +167,7 @@
         </section>
 
         <section class="report-details" aria-labelledby="totals-heading">
-          <h3 id="totals-heading">Weekly totals</h3>
+          <h3 id="totals-heading">Period totals</h3>
 
           <dl class="member-details">
             <div>
@@ -165,7 +181,7 @@
           </dl>
         </section>
 
-      <% } else if (!message) { %>
+      <% } else if (!message && !dateError) { %>
         <p class="form-message">
           Select a provider to view their report.
         </p>
