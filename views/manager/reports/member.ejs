@@ -21,14 +21,20 @@
         <p>Review member details and services received.</p>
       </header>
 
+      <% if (dateError) { %>
+        <p class="form-message" role="alert"><%= dateError %></p>
+      <% } %>
+
       <form
         class="member-form"
         action="/manager/reports/member"
         method="GET"
       >
+        <% if (!dateError) { %>
         <p class="form-note">
           Reporting period: <%= periodLabel %>.
         </p>
+        <% } %>
 
         <div class="form-field">
           <label for="member-code">Member</label>
@@ -47,8 +53,18 @@
           </select>
         </div>
 
+        <div class="form-field">
+          <label for="report-start">Start date</label>
+          <input type="date" id="report-start" name="start" value="<%= period.startIso %>" required>
+        </div>
+        <div class="form-field">
+          <label for="report-end">End date</label>
+          <input type="date" id="report-end" name="end" value="<%= period.endIso %>" required>
+        </div>
+
         <div class="form-actions">
           <button type="submit">View report</button>
+          <a href="/manager/reports/member?code=<%= encodeURIComponent(selectedCode) %>">This week</a>
         </div>
       </form>
 
@@ -59,7 +75,7 @@
       <% if (member) { %>
         <div class="form-actions">
             <a
-              href="/manager/reports/member/download?code=<%= encodeURIComponent(member.member_code) %>"
+              href="/manager/reports/member/download?code=<%= encodeURIComponent(member.member_code) %>&amp;start=<%= period.startIso %>&amp;end=<%= period.endIso %>"
             >
               Download PDF
             </a>
@@ -147,7 +163,7 @@
           <% } %>
         </section>
 
-      <% } else if (!message) { %>
+      <% } else if (!message && !dateError) { %>
         <p class="form-message">
           Select a member to view their report.
         </p>

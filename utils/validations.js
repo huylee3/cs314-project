@@ -33,6 +33,12 @@ export const memberSchema = personSchema(
   "Full name must be at most 25 characters."
 );
 
+export const memberUpdateSchema = memberSchema.extend({
+  status: z.enum(["VALID", "SUSPENDED"], {
+    error: "Membership status must be VALID or SUSPENDED."
+  })
+});
+
 export const providerSchema = personSchema(
   "Provider name must be at most 25 characters."
 );

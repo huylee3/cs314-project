@@ -465,3 +465,23 @@ a:focus-visible {
 .report-details {
   max-width: 640px;
 }
+/* Weekly report batches and expandable file lists. */
+.weekly-batches { min-width: 760px; }
+.weekly-batches th[scope="row"] { font-weight: 500; }
+.weekly-toggle {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  color: #252525;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.weekly-toggle:hover { background: #f3f3f3; }
+.weekly-toggle:focus-visible { outline: 2px solid #252525; outline-offset: 3px; }
+.weekly-status { text-transform: capitalize; }
+.weekly-batches .weekly-file-panel { padding: 20px; background: #f7f7f7; }
+.weekly-file-panel caption { text-align: left; font-weight: 600; padding-bottom: 12px; }
+.weekly-file-panel a { white-space: nowrap; }
+.weekly-note { color: #707070; }

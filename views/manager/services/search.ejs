@@ -100,7 +100,7 @@
                       </a>
                     </td>
                     <td class="amount-column">
-                      <%= (service.fee / 100).toLocaleString(
+                      <%= Number(service.fee).toLocaleString(
                         "en-US",
                         { style: "currency", currency: "USD" }
                       ) %>
