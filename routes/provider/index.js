@@ -325,7 +325,7 @@ router.get("/directory", async (req, res, next) => {
                    service_name AS name,
                    fee
                    FROM services
-                   WHERE service_name ILIKE $1 OR service_code ILIKE $1
+                   WHERE (service_name ILIKE $1 OR service_code ILIKE $1) AND is_deleted = FALSE
                    ORDER BY service_name ASC`,
             values: [`%${search}%`]
         });

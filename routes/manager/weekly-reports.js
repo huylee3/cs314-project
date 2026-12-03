@@ -13,7 +13,7 @@ const router = Router();
 async function renderPage(res, {
   status = 200,
   message = "",
-  start = shiftDate(latestFriday(), -7)
+  start = shiftDate(latestFriday(), 0)
 } = {}) {
   const { rows: runs } = await pool.query(`SELECT run_id, period_start::text AS period_start,
     period_end::text AS period_end, status, source, generated_at, error_message
