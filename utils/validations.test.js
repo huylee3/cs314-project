@@ -158,7 +158,6 @@ describe("providerSchema", () => {
 
 describe("serviceCreateSchema", () => {
   const validService = {
-    code: "123456",
     name: "Therapy",
     fee: "99.99"
   };
@@ -170,17 +169,7 @@ describe("serviceCreateSchema", () => {
     expect(result.data).toEqual(validService);
   });
 
-  it("rejects a service code that is not exactly 6 digits", () => {
-    const result = serviceCreateSchema.safeParse({
-      ...validService,
-      code: "12345"
-    });
-
-    expect(result.success).toBe(false);
-    expect(result.error.issues[0].message).toBe(
-      "Service code must be exactly 6 digits."
-    );
-  });
+ 
 
   it("rejects a fee with more than two decimal places", () => {
     const result = serviceCreateSchema.safeParse({

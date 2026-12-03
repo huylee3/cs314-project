@@ -227,7 +227,7 @@ VALUES
 ('Nathan0722', 'manager', 'MANAGER'),
 ('Sweet Recovery Center', 'password', 'PROVIDER'),
 ('Cocoa Care Clinic', 'password', 'PROVIDER'),
-('Truffle Medical Group', 'password', 'PROVIDER'),
+('s', 'password', 'PROVIDER'),
 ('Golden Chocolate Health', 'password', 'PROVIDER'),
 ('Pacific Wellness Group', 'password', 'PROVIDER'),
 ('Rocky Mountain Recovery', 'password', 'PROVIDER'),

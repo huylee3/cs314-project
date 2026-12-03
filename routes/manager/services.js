@@ -26,7 +26,7 @@ router.get("/new", (req, res) => {
 
 router.post("/", async (req, res) => {
   const values = {
-    code: req.body.code,
+    
     name: req.body.name,
     fee: req.body.fee
   };
@@ -40,24 +40,29 @@ router.post("/", async (req, res) => {
     });
   }
 
-  const { code, name, fee } = parsed.data;
+  const { name, fee } = parsed.data;
 
   const existing = await pool.query({
-    text: `SELECT service_code FROM services WHERE service_code = $1`,
-    values: [code]
+    text: `SELECT service_code FROM services WHERE service_name = $1`,
+    values: [name]
   });
 
   if (existing.rowCount > 0) {
     return res.status(400).render("manager/services/add", {
       values,
-      message: "A service with this code already exists."
+      message: "A service with this name already exists."
     });
   }
+
+  const nextCodeResult = await pool.query({
+    text: `SELECT COALESCE(MAX(service_code::bigint), 900000) + 1 AS next_code FROM services`
+  });
+
 
   try {
     await pool.query({
       text: `INSERT INTO services (service_code, service_name, fee) VALUES ($1, $2, $3)`,
-      values: [code, name, fee]
+      values: [nextCodeResult.rows[0].next_code, name, fee]
     });
   } catch (err) {
     return res.status(400).render("manager/services/add", {

@@ -54,10 +54,7 @@ const feeSchema = requiredString()
   );
 
 export const serviceCreateSchema = z.object({
-  code: requiredString().regex(
-    /^[0-9]{6}$/,
-    "Service code must be exactly 6 digits."
-  ),
+  
   name: requiredString().max(20, "Service name must be at most 20 characters."),
   fee: feeSchema
 });
