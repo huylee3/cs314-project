@@ -1,3 +1,12 @@
+-- ==============================================================================
+-- Date:     12/04/2026
+-- Course:   CS314
+-- Program:  ChocAn Simulator
+-- File:     scripts/01_setup_tables.sql
+--
+-- Purpose:  Create the core ChocAn tables, constraints, relationships, and indexes.
+-- ==============================================================================
+
 -- =========================================================
 -- ChocAn Database Setup
 -- PostgreSQL

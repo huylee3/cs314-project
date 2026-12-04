@@ -1,3 +1,12 @@
+-- ==============================================================================
+-- Date:     12/04/2026
+-- Course:   CS314
+-- Program:  ChocAn Simulator
+-- File:     scripts/02_load_data.sql
+--
+-- Purpose:  Populate the core tables with sample records and demo login accounts.
+-- ==============================================================================
+
 -- =========================================================
 -- ChocAn Demo Data
 -- PostgreSQL

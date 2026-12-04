@@ -1,3 +1,12 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     index.js
+//
+// Purpose:  Configure Express, sessions, page routes, and the weekly report scheduler.
+// ==============================================================================
+
 import express from "express";
 import session from "express-session";
 import { fileURLToPath } from "node:url";

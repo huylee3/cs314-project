@@ -1,3 +1,34 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     routes/manager/services.js
+//
+// Purpose:  Handle service searches, creation, fee updates, and soft deletion.
+//
+// Routes:
+//   GET  /manager/services
+//        Display management actions.
+//   GET  /manager/services/new
+//        Display the creation form.
+//   POST /manager/services
+//        Validate and create a record.
+//   GET  /manager/services/search
+//        Search records.
+//   GET  /manager/services/edit
+//        Select a record to edit.
+//   POST /manager/services/:code/edit
+//        Validate and save edits.
+//   GET  /manager/services/delete
+//        Display deletion confirmation.
+//   POST /manager/services/:code/delete
+//        Confirm and soft-delete a record.
+//
+// Access: MANAGER role checked by routes/manager/index.js.
+// Data: services; fees are stored in dollars; deletion is a soft delete.
+// Input: q searches; code selects a record; creation generates a service code.
+// ==============================================================================
+
 import { Router } from "express";
 import { pool } from "../../utils/db-connection.js";
 import {
@@ -9,9 +40,6 @@ import {
 
 const router = Router();
 
-// Backend handoff: fill in the variables described in each route.
-// GET / and GET /new work; other routes need the backend code below.
-// Backend: check Manager access before processing these requests.
 
 router.get("/", (req, res) => {
   res.render("manager/services/index");
@@ -78,10 +106,6 @@ router.post("/", async (req, res) => {
 });
 
 router.get("/search", async (req, res) => {
-  // Backend: read req.query.q into query (use "" before a search).
-  // Find matching services by name or code and put them in services.
-  // Show all services before searching; use [] if no services match.
-  // Each result needs: code, name, feeCents.
   const query = req.query.q;
 
   const sqlQuery = {
@@ -90,9 +114,6 @@ router.get("/search", async (req, res) => {
 
   const result = await pool.query(sqlQuery);
 
-  // if (query == undefined || query == "") {
-  //   return res.render("mamanger/services/")
-  // }
 
   const services = result.rows;
 
@@ -103,10 +124,6 @@ router.get("/search", async (req, res) => {
 });
 
 router.get("/edit", async (req, res) => {
-  // Backend: load services for the selector (each needs code and name).
-  // Read req.query.code into selectedCode (use "" if none was selected).
-  // Find the selected service; use null if none was selected or found.
-  // service needs: code, name, fee (a dollar string, such as "75.00").
   const selectedCode = req.query.code;
 
   const sqlQuery = {
@@ -212,10 +229,6 @@ router.post("/:code/edit", async (req, res) => {
 });
 
 router.get("/delete", async (req, res) => {
-  // Backend: load services for the selector (each needs code and name).
-  // Read req.query.code into selectedCode (use "" if none was selected).
-  // Find the selected service; use null if none was selected or found.
-  // service needs: code, name, feeCents.
   const selectedCode = req.query.code;
 
   const sqlQuery = {

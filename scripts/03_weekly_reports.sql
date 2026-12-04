@@ -1,3 +1,12 @@
+-- ==============================================================================
+-- Date:     12/04/2026
+-- Course:   CS314
+-- Program:  ChocAn Simulator
+-- File:     scripts/03_weekly_reports.sql
+--
+-- Purpose:  Create weekly batch, file-storage, and scheduling tables without resetting data.
+-- ==============================================================================
+
 -- =========================================================
 -- ChocAn Weekly Reports Setup
 -- PostgreSQL

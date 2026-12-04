@@ -1,3 +1,12 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     utils/validations.test.js
+//
+// Purpose:  Test required fields, field lengths, normalization, fees, and deletion confirmation.
+// ==============================================================================
+
 import { describe, expect, it } from "vitest";
 import {
   confirmDeleteSchema,

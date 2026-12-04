@@ -1,3 +1,12 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     utils/validations.js
+//
+// Purpose:  Define input schemas and return readable validation results for manager forms.
+// ==============================================================================
+
 import { z } from "zod";
 
 export function validate(schema, data) {

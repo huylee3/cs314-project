@@ -1,3 +1,12 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     utils/member-report.js
+//
+// Purpose:  Validate reporting periods, format report values, and build report PDFs.
+// ==============================================================================
+
 import PDFDocument from "pdfkit";
 import dayjs from "dayjs"
 

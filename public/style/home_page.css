@@ -1,3 +1,14 @@
+/*
+==============================================================================
+Date:     12/04/2026
+Course:   CS314
+Program:  ChocAn Simulator
+File:     public/style/home_page.css
+
+Purpose:  Style the landing page layout and role-selection links.
+==============================================================================
+*/
+
 /* Include padding and borders in element sizes. */
 * {
     box-sizing: border-box;

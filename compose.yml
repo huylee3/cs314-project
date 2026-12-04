@@ -1,3 +1,12 @@
+# ==============================================================================
+# Date:     12/04/2026
+# Course:   CS314
+# Program:  ChocAn Simulator
+# File:     compose.yml
+#
+# Purpose:  Run PostgreSQL and pgAdmin with persistent volumes and database setup scripts.
+# ==============================================================================
+
 services:
   db:
     image: postgres:17

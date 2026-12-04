@@ -1,3 +1,12 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     services/weekly-reports.js
+//
+// Purpose:  Generate and store weekly reports and EFT files; catch up scheduled weeks.
+// ==============================================================================
+
 import { readFile } from "node:fs/promises";
 import PDFDocument from "pdfkit";
 import { pool } from "../utils/db-connection.js";

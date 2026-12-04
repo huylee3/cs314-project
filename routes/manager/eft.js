@@ -1,3 +1,24 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     routes/manager/eft.js
+//
+// Purpose:  Calculate provider payments for a date range and serve EFT CSV downloads.
+//
+// Routes:
+//   GET  /manager/eft
+//        Display payment summary.
+//   GET  /manager/eft/:providerId/download
+//        Download provider EFT CSV.
+//
+// Access: MANAGER role checked by routes/manager/index.js.
+// Data: providers and service_records; payments use historical fee_paid.
+// Input: start/end dates (YYYY-MM-DD); providerId is a nine-digit number.
+// Output: payment summary and per-provider CSV amounts in dollars.
+// Exports only: this router does not transfer money.
+// ==============================================================================
+
 import { Router } from "express";
 import { pool } from "../../utils/db-connection.js";
 import { getReportingPeriod } from "../../utils/member-report.js";
