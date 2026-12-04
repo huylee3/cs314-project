@@ -1,3 +1,32 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     routes/manager/members.js
+//
+// Purpose:  Handle member searches, creation, edits, membership status, and soft deletion.
+//
+// Routes:
+//   GET  /manager/members/new
+//        Display the creation form.
+//   POST /manager/members
+//        Validate and create a record.
+//   GET  /manager/members/search
+//        Search records.
+//   GET  /manager/members/edit
+//        Select a record to edit.
+//   POST /manager/members/:code/edit
+//        Validate and save edits.
+//   GET  /manager/members/delete
+//        Display deletion confirmation.
+//   POST /manager/members/:code/delete
+//        Confirm and soft-delete a record.
+//
+// Access: MANAGER role checked by routes/manager/index.js.
+// Data: members; deletion sets is_deleted rather than removing rows.
+// Input: q searches; code selects a record; edits include membership status.
+// ==============================================================================
+
 import { Router } from "express";
 import { pool } from "../../utils/db-connection.js";
 import {
@@ -9,9 +38,6 @@ import {
 
 const router = Router();
 
-// Backend handoff: fill in the variables described in each route.
-// Only GET /new works until that code is added.
-// Backend: check Manager access before processing these requests.
 
 router.get("/new", (req, res) => {
   res.render("manager/members/add", {
@@ -64,10 +90,6 @@ router.post("/", async (req, res) => {
 });
 
 router.get("/search", async (req, res) => {
-  // Backend: read req.query.q into query (use "" before a search).
-  // Find matching members by name or number and put them in members.
-  // Use [] when there are no results or no search yet.
-  // Each result needs: member_code, member_name, city, state, status.
   const query = req.query.q ?? "";
 
   if (!query) {
@@ -91,10 +113,6 @@ router.get("/search", async (req, res) => {
 });
 
 router.get("/edit", async (req, res) => {
-  // Backend: load members for the selector (each needs member_code and member_name).
-  // Read req.query.code into selectedCode (use "" if none was selected).
-  // Find the selected member; use null if none was selected or found.
-  // member needs: member_code, member_name, address, city, state, zipcode.
   const selectedCode = req.query.code;
 
   const sqlQuery = {
@@ -216,10 +234,6 @@ router.post("/:code/edit", async (req, res) => {
 });
 
 router.get("/delete", async (req, res) => {
-  // Backend: load members for the selector (each needs member_code and member_name).
-  // Read req.query.code into selectedCode (use "" if none was selected).
-  // Find the selected member; use null if none was selected or found.
-  // member needs: member_code, member_name, city, state, status.
   const selectedCode = req.query.code;
 
   const sqlQuery = {

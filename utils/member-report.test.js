@@ -1,3 +1,12 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     utils/member-report.test.js
+//
+// Purpose:  Test date formatting and the default reporting-period calculation.
+// ==============================================================================
+
 import { describe, expect, it } from "vitest";
 import {
   formatDisplayDate,

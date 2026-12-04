@@ -1,3 +1,25 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     routes/manager/index.js
+//
+// Purpose:  Authenticate managers and protect the dashboard and manager feature routes.
+//
+// Routes:
+//   GET  /manager/login
+//        Display login form.
+//   POST /manager/login
+//        Check credentials and role.
+//   GET  /manager
+//        Display dashboard.
+//
+// Access: login is public; dashboard and mounted features require MANAGER.
+// Data: users; authenticated identity is saved in req.session.user.
+// Mounts: /manager/members, /manager/providers, /manager/services,
+//         /manager/reports, /manager/eft, /manager/weekly-reports.
+// ==============================================================================
+
 import { Router } from "express";
 import { pool } from "../../utils/db-connection.js";
 import membersRouter from "./members.js";
@@ -77,7 +99,6 @@ router.post("/login", async (req, res, next) => {
   }
  });
 
-// Backend: protect the dashboard and feature routes with Manager access checks.
 router.get("/", requireManagerAuth, (req, res) => {
   res.render("manager/dashboard");
 });

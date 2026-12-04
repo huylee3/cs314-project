@@ -1,3 +1,12 @@
+# ==============================================================================
+# Date:     12/04/2026
+# Course:   CS314
+# Program:  ChocAn Simulator
+# File:     .gitignore
+#
+# Purpose:  Exclude local credentials, installed dependencies, and operating-system files.
+# ==============================================================================
+
 node_modules/
 .env
 .DS_Store

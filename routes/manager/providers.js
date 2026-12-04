@@ -1,3 +1,34 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     routes/manager/providers.js
+//
+// Purpose:  Handle provider searches, creation, edits, and soft deletion.
+//
+// Routes:
+//   GET  /manager/providers
+//        Display management actions.
+//   GET  /manager/providers/new
+//        Display the creation form.
+//   POST /manager/providers
+//        Validate and create a record.
+//   GET  /manager/providers/search
+//        Search records.
+//   GET  /manager/providers/edit
+//        Select a record to edit.
+//   POST /manager/providers/:code/edit
+//        Validate and save edits.
+//   GET  /manager/providers/delete
+//        Display deletion confirmation.
+//   POST /manager/providers/:code/delete
+//        Confirm and soft-delete a record.
+//
+// Access: MANAGER role checked by routes/manager/index.js.
+// Data: providers; deletion sets is_deleted rather than removing rows.
+// Input: q searches; code selects a record; new provider numbers are generated.
+// ==============================================================================
+
 import { Router } from "express";
 import { pool } from "../../utils/db-connection.js";
 import {
@@ -8,9 +39,6 @@ import {
 
 const router = Router();
 
-// Backend handoff: fill in the variables described in each route.
-// GET / and GET /new work; other routes need the backend code below.
-// Backend: check Manager access before processing these requests.
 
 router.get("/", (req, res) => {
   res.render("manager/providers/index");
@@ -67,10 +95,6 @@ router.post("/", async (req, res) => {
 });
 
 router.get("/search", async (req, res) => {
-  // Backend: read req.query.q into query (use "" before a search).
-  // Find matching providers by name or number and put them in providers.
-  // Use [] when there are no results or no search yet.
-  // Each result needs: provider_code, provider_name, city, state.
   const query = req.query.q ?? "";
 
   if (!query) {
@@ -94,10 +118,6 @@ router.get("/search", async (req, res) => {
 });
 
 router.get("/edit", async (req, res) => {
-  // Backend: load providers for the selector (each needs provider_code and provider_name).
-  // Read req.query.code into selectedCode (use "" if none was selected).
-  // Find the selected provider; use null if none was selected or found.
-  // provider needs: provider_code, provider_name, address, city, state, zipcode.
   const selectedCode = req.query.code;
 
   const sqlQuery = {
@@ -215,10 +235,6 @@ router.post("/:code/edit", async (req, res) => {
 });
 
 router.get("/delete", async (req, res) => {
-  // Backend: load providers for the selector (each needs provider_code and provider_name).
-  // Read req.query.code into selectedCode (use "" if none was selected).
-  // Find the selected provider; use null if none was selected or found.
-  // provider needs: provider_code, provider_name, address, city, state, zipcode.
   const selectedCode = req.query.code;
 
   const sqlQuery = {

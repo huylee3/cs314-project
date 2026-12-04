@@ -1,3 +1,34 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     routes/manager/reports.js
+//
+// Purpose:  Load date-filtered member, provider, and accounts-payable reports and PDFs.
+//
+// Routes:
+//   GET  /manager/reports
+//        Display report selection.
+//   GET  /manager/reports/member
+//        Display report.
+//   GET  /manager/reports/member/download
+//        Download PDF.
+//   GET  /manager/reports/provider
+//        Display report.
+//   GET  /manager/reports/provider/download
+//        Download PDF.
+//   GET  /manager/reports/accounts-payable
+//        Display report.
+//   GET  /manager/reports/accounts-payable/download
+//        Download PDF.
+//
+// Access: MANAGER role checked by routes/manager/index.js.
+// Data: members, providers, services, and service_records.
+// Input: start/end dates (YYYY-MM-DD); code selects a member or provider.
+// Output: EJS pages and PDF downloads built by utils/member-report.js.
+// Errors: invalid date ranges render the report form with an inline message.
+// ==============================================================================
+
 import { Router } from "express";
 import { pool } from "../../utils/db-connection.js";
 import {
@@ -113,12 +144,6 @@ router.get("/", (req, res) => {
 });
 
 router.get("/member", async (req, res) => {
-  // Backend: load members (member_code, member_name) for the selector.
-  // Read req.query.code into selectedCode, or "" if none was selected.
-  // Load member: member_code, member_name, address, city, state, zipcode; use null if not found.
-  // Load services: displayDate (MM-DD-YYYY), providerName, serviceName.
-  // Sort services by date ascending; use [] when empty.
-  // Provide periodLabel for the reporting period.
   const selectedCode = req.query.code ?? "";
   const {
     members,
@@ -141,16 +166,12 @@ router.get("/member", async (req, res) => {
 });
 
 router.get("/member/download", async (req, res) => {
-  // Backend: find member using req.query.code; use null if not found.
   const selectedCode = req.query.code ?? "";
   const { member, services, periodLabel, periodEnd } =
     await loadMemberReport(selectedCode, res.locals.period);
 
   if (!member) return res.status(404).send("Member not found.");
 
-  // Backend: prepare PDF with the same member details, period, and services
-  // as the page. Sort services by date ascending.
-  // Include the member name and generation date in the filename.
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
@@ -234,13 +255,6 @@ async function loadProviderReport(providerCode, period) {
 }
 
 router.get("/provider", async (req, res) => {
-  // Backend: load providers (provider_code, provider_name), and selectedCode from req.query.code or "".
-  // Provide report, or null if none selected/found. report needs:
-  // provider: provider_code, provider_name, address, city, state, zipcode.
-  // services: displayDate, memberName, memberCode, serviceCode, fee,
-  // displayReceivedAt (MM-DD-YYYY HH:MM:SS); use [] when empty.
-  // periodLabel, totalConsultations, totalFee.
-  // Display service dates as MM-DD-YYYY; calculate totals for the same period.
   const selectedCode = req.query.code ?? "";
   const { providers, report } = await loadProviderReport(selectedCode, res.locals.period);
 
@@ -256,14 +270,11 @@ router.get("/provider", async (req, res) => {
 });
 
 router.get("/provider/download", async (req, res) => {
-  // Backend: load report using req.query.code; use null if not found.
   const selectedCode = req.query.code ?? "";
   const { report } = await loadProviderReport(selectedCode, res.locals.period);
 
   if (!report) return res.status(404).send("Provider not found.");
 
-  // Backend: prepare PDF with all fields and totals from the page.
-  // Include the provider name and generation date and time in the filename.
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
@@ -341,17 +352,11 @@ async function loadAccountsPayableReport(period) {
 }
 
 router.get("/accounts-payable", async (req, res) => {
-  // Backend: provide report with periodLabel, providers, and members
-  // (use [] if empty). Each provider/member needs id, name, consultations,
-  // totalFeeCents. Also provide totalProviders, totalMembers,
-  // totalConsultations, totalFeeCents for the same reporting period.
   const report = await loadAccountsPayableReport(res.locals.period);
   res.render("manager/reports/accounts-payable", { report });
 });
 
 router.get("/accounts-payable/download", async (req, res) => {
-  // Backend: prepare PDF with provider and member rows plus overall totals
-  // matching the displayed report. periodEnd is YYYY-MM-DD for the filename.
   const report = await loadAccountsPayableReport(res.locals.period);
 
   res.setHeader("Content-Type", "application/pdf");

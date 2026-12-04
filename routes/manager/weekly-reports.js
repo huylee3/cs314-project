@@ -1,3 +1,26 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     routes/manager/weekly-reports.js
+//
+// Purpose:  Display saved batches, handle weekly generation requests, and serve stored files.
+//
+// Routes:
+//   GET  /manager/weekly-reports
+//        Display saved batches.
+//   POST /manager/weekly-reports
+//        Generate or retry a weekly batch.
+//   GET  /manager/weekly-reports/files/:fileId
+//        Download saved file.
+//
+// Access: MANAGER role checked by routes/manager/index.js.
+// Data: weekly_report_runs, weekly_report_files, and providers.
+// Input: start is a completed Friday; fileId identifies a saved download.
+// Generation: services/weekly-reports.js builds and stores the batch.
+// Output: saved-batch page and stored PDF/CSV downloads.
+// ==============================================================================
+
 import { Router } from "express";
 import { pool } from "../../utils/db-connection.js";
 import {

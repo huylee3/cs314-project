@@ -1,3 +1,39 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     routes/provider/index.js
+//
+// Purpose:  Authenticate providers, validate members, record services, and serve the directory.
+//
+// Routes:
+//   GET  /provider/login
+//        Display login form.
+//   POST /provider/login
+//        Check credentials and role.
+//   GET  /provider
+//        Display dashboard.
+//   GET  /provider/validate
+//        Display member validation form.
+//   POST /provider/validate
+//        Check membership status.
+//   GET  /provider/services
+//        Display service entry form.
+//   POST /provider/services
+//        Validate and preview a service.
+//   POST /provider/services/confirm
+//        Save a confirmed service record.
+//   GET  /provider/directory
+//        Search the service directory.
+//   GET  /provider/directory/download
+//        Download the service directory CSV.
+//
+// Access: login is public; remaining routes require PROVIDER.
+// Data: users, members, providers, services, and service_records.
+// Billing: checks eligibility and saves the current service fee as fee_paid.
+// Attribution: provider selection is not linked to the logged-in user.
+// ==============================================================================
+
 import { Router } from "express";
 import { pool } from "../../utils/db-connection.js";
 

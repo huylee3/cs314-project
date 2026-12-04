@@ -1,3 +1,12 @@
+// ==============================================================================
+// Date:     12/04/2026
+// Course:   CS314
+// Program:  ChocAn Simulator
+// File:     utils/db-connection.js
+//
+// Purpose:  Configure the shared PostgreSQL connection pool from environment variables.
+// ==============================================================================
+
 import { Pool } from "pg"
 import "dotenv/config";
 
